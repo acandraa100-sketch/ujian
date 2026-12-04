@@ -1737,6 +1737,21 @@ const DB = {
     return clean;
   },
 
+  // Helper: Ambil seluruh halaman (>1000 baris) dari query Supabase PostgREST secara deterministik
+  async _fetchAllSupabasePages(buildQuery, pageSize = 1000, maxPages = 40) {
+    const all = [];
+    for (let page = 0; page < maxPages; page++) {
+      const from = page * pageSize;
+      const to = from + pageSize - 1;
+      const { data, error } = await buildQuery().range(from, to);
+      if (error) return { data: all.length > 0 ? all : null, error };
+      const rows = Array.isArray(data) ? data : [];
+      if (rows.length > 0) all.push(...rows);
+      if (rows.length < pageSize) break;
+    }
+    return { data: all, error: null };
+  },
+
   // -------------------------------------------------------------
   // PESERTA (STUDENTS) MANAGEMENT
   // -------------------------------------------------------------
@@ -1755,17 +1770,18 @@ const DB = {
         // Tarik data seluruh siswa dari ke-5 server secara paralel
         const results = await Promise.allSettled(shards.map(async (shard) => {
           if (!shard.client) return [];
-          let { data, error } = await shard.client
-            .from('peserta')
-            .select(selectCols)
-            .order('created_at', { ascending: false });
+          const fetchPesertaFromClient = () => this._fetchAllSupabasePages(() =>
+            shard.client
+              .from('peserta')
+              .select(selectCols)
+              .order('created_at', { ascending: false })
+              .order('id', { ascending: true })
+          );
+          let { data, error } = await fetchPesertaFromClient();
           // Jika terkena RLS atau belum terautentikasi di shard ini, auto-auth lalu coba ulang
           if (error || (options && options.forceAllShards && (!data || data.length === 0))) {
             await this.ensureAdminAuth(shard.client);
-            const retry = await shard.client
-              .from('peserta')
-              .select(selectCols)
-              .order('created_at', { ascending: false });
+            const retry = await fetchPesertaFromClient();
             if (!retry.error) {
               data = retry.data;
               error = null;
@@ -1793,10 +1809,13 @@ const DB = {
       }
 
       // Single shard / Server spesifik terpilih
-      const { data, error } = await window.supabaseClient
-        .from('peserta')
-        .select(selectCols)
-        .order('created_at', { ascending: false });
+      const { data, error } = await this._fetchAllSupabasePages(() =>
+        window.supabaseClient
+          .from('peserta')
+          .select(selectCols)
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true })
+      );
       if (error) throw error;
       const activeId = window.getActiveSupabaseShardId();
       const activeShard = shards.find(s => String(s.id) === String(activeId));
@@ -2913,12 +2932,8 @@ const DB = {
       const isUnified = window.isUnifiedSupabaseMode && window.isUnifiedSupabaseMode();
 
       if (isUnified && shards.length > 1) {
-        // Tarik data seluruh hasil ujian dari ke-5 server secara paralel beserta nama mapel (paket_soal)
-        const results = await Promise.allSettled(shards.map(async (shard) => {
-          if (!shard.client) return [];
-          const { data, error } = await shard.client
-            .from('hasil_ujian')
-            .select(`
+        // Tarik data seluruh hasil ujian dari ke-5 server secara paralel (paginasi >1000 baris per server)
+        const hasilCols = `
               id,
               peserta_id,
               paket_soal_id,
@@ -2938,8 +2953,16 @@ const DB = {
                 id,
                 nama_paket
               )
-            `)
-            .order('nilai', { ascending: false });
+            `;
+        const results = await Promise.allSettled(shards.map(async (shard) => {
+          if (!shard.client) return [];
+          const { data, error } = await this._fetchAllSupabasePages(() =>
+            shard.client
+              .from('hasil_ujian')
+              .select(hasilCols)
+              .order('nilai', { ascending: false })
+              .order('id', { ascending: true })
+          );
           if (error) {
             console.warn(`Gagal mengambil hasil ujian dari ${shard.name}:`, error);
             return [];
@@ -2962,9 +2985,10 @@ const DB = {
         return merged;
       }
 
-      const { data, error } = await window.supabaseClient
-        .from('hasil_ujian')
-        .select(`
+      const { data, error } = await this._fetchAllSupabasePages(() =>
+        window.supabaseClient
+          .from('hasil_ujian')
+          .select(`
           id,
           peserta_id,
           paket_soal_id,
@@ -2985,7 +3009,9 @@ const DB = {
             nama_paket
           )
         `)
-        .order('nilai', { ascending: false });
+          .order('nilai', { ascending: false })
+          .order('id', { ascending: true })
+      );
       if (error) throw error;
       const activeId = window.getActiveSupabaseShardId();
       const activeShard = shards.find(s => String(s.id) === String(activeId));
@@ -3542,7 +3568,9 @@ const DB = {
       if (mergeAll) {
         const results = await Promise.allSettled(shards.map(async (shard) => {
           if (!shard.client) return [];
-          const { data, error } = await shard.client.from('soal').select('*').order('nomor', { ascending: true });
+          const { data, error } = await this._fetchAllSupabasePages(() =>
+            shard.client.from('soal').select('*').order('nomor', { ascending: true }).order('id', { ascending: true })
+          );
           if (error) return [];
           return (data || []).filter(s => !isSys(s));
         }));
@@ -3557,10 +3585,13 @@ const DB = {
         return Array.from(byId.values()).sort((a, b) => (a.nomor || 0) - (b.nomor || 0));
       }
 
-      const { data, error } = await window.supabaseClient
-        .from('soal')
-        .select('*')
-        .order('nomor', { ascending: true });
+      const { data, error } = await this._fetchAllSupabasePages(() =>
+        window.supabaseClient
+          .from('soal')
+          .select('*')
+          .order('nomor', { ascending: true })
+          .order('id', { ascending: true })
+      );
       if (error) throw error;
       return (data || []).filter(s => !isSys(s));
     }
@@ -3781,7 +3812,9 @@ const DB = {
         const resArr = await Promise.allSettled(targetShards.map(async (sh) => {
           if (!sh.client) return [];
           await this.ensureAdminAuth(sh.client);
-          const { data, error } = await sh.client.from('jawaban_peserta').select('*');
+          const { data, error } = await this._fetchAllSupabasePages(() =>
+            sh.client.from('jawaban_peserta').select('*').order('id', { ascending: true })
+          );
           if (error || !Array.isArray(data)) return [];
           return data.map(row => ({
             ...row,
