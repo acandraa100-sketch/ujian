@@ -1,0 +1,3828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Penugasan Guru & Mapel CBT - SMKN 1 Lempuing</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <!-- SweetAlert2 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/styles.css?v=53">
+  <style>
+    body {
+      background-color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .hero-header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: #fff;
+      padding: 2.5rem 1rem 3.5rem;
+      border-radius: 0 0 2rem 2rem;
+      box-shadow: 0 10px 25px rgba(30, 60, 114, 0.15);
+    }
+    .main-card {
+      margin-top: -2rem;
+      background: #ffffff;
+      border-radius: 1.25rem;
+      border: 1px solid rgba(0,0,0,0.06);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+    .badge-mapel-item {
+      font-size: 0.8rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.5rem;
+    }
+    .table-hover tbody tr:hover {
+      background-color: #f1f5f9;
+    }
+    .search-input {
+      border-radius: 0.75rem;
+      padding: 0.65rem 1rem 0.65rem 2.5rem;
+    }
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+    }
+    .kesiapan-kpi-card {
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      border-radius: 0.9rem;
+    }
+    .kesiapan-kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
+    }
+    .kesiapan-matrix-table th.sticky-col,
+    .kesiapan-matrix-table td.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background-color: #ffffff;
+      box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+    }
+    .kesiapan-matrix-table thead th.sticky-col {
+      z-index: 4;
+      background-color: #f8f9fa;
+    }
+    .kesiapan-cell-btn {
+      cursor: pointer;
+      transition: filter 0.12s ease;
+    }
+    .kesiapan-cell-btn:hover {
+      filter: brightness(0.95);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero Header -->
+  <header class="hero-header text-center">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <a href="index.html" class="btn btn-sm btn-outline-light rounded-pill px-3">
+          <i class="bi bi-arrow-left me-1"></i> Portal Siswa
+        </a>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3 shadow-sm" onclick="openGuruForm()">
+            <i class="bi bi-person-plus-fill me-1"></i> + Buat Akun Guru
+          </button>
+          <a href="login-admin.html?role=guru" class="btn btn-sm btn-light fw-bold rounded-pill px-3 shadow-sm text-primary">
+            <i class="bi bi-person-workspace me-1"></i> Login Guru Mapel
+          </a>
+        </div>
+      </div>
+
+      <div class="d-inline-flex p-3 rounded-circle bg-white bg-opacity-10 mb-2">
+        <i class="bi bi-journal-bookmark-fill fs-2"></i>
+      </div>
+      <h2 class="fw-bold mb-1">Daftar Akun & Penugasan Mapel Guru</h2>
+      <p class="text-white-50 small mb-3">SMK Negeri 1 Lempuing &bull; Computer Based Test (CBT)</p>
+
+      <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <span class="badge bg-white bg-opacity-20 px-3 py-2 rounded-pill" id="stat-total-guru">
+          <i class="bi bi-people me-1"></i> Memuat Data Guru...
+        </span>
+        <span class="badge bg-white bg-opacity-20 px-3 py-2 rounded-pill" id="stat-total-paket">
+          <i class="bi bi-journal-check me-1"></i> Memuat Paket Soal...
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="container pb-5">
+    <div class="main-card p-4 p-md-5">
+      
+      <!-- Card Top Action Bar -->
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+        <div>
+          <h4 class="fw-bold mb-1 text-dark d-flex align-items-center">
+            <i class="bi bi-people-fill text-primary me-2"></i>Data Guru Mata Pelajaran
+          </h4>
+          <p class="text-muted small mb-0">Bapak/Ibu Guru dapat membuat akun baru atau mengatur mata pelajaran yang diampu secara mandiri tanpa login admin.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="pengawas.html?v=93" target="_blank" class="btn btn-success fw-bold rounded-pill px-3 shadow-sm d-flex align-items-center" title="Buka Aplikasi Pengawas Ruang tanpa login (pilih kelas yang diawasi)">
+            <i class="bi bi-shield-check me-1"></i>Aplikasi Pengawas Ruang
+          </a>
+          <button type="button" class="btn btn-warning text-dark fw-semibold rounded-pill px-3 shadow-sm d-flex align-items-center" onclick="cleanupOrphanAndDuplicatePakets()" title="Sinkronkan penugasan guru dengan Bank Soal & bersihkan paket yatim / duplikat kosong">
+            <i class="bi bi-magic me-1"></i>Bersihkan & Sinkronkan Paket
+          </button>
+          <button type="button" class="btn btn-primary fw-bold rounded-pill px-3 shadow-sm d-flex align-items-center" onclick="openGuruForm()">
+            <i class="bi bi-person-plus-fill me-2 fs-6"></i>+ Tambah Akun Guru
+          </button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="loadDataPublic()" title="Segarkan Data">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Kartu Ringkasan Monitoring Kesiapan (Publik tanpa Login) -->
+      <div class="row g-3 mb-4" id="public-kesiapan-kpi-row">
+        <div class="col-6 col-lg-3">
+          <div class="card border shadow-sm p-3 h-100 kesiapan-kpi-card border-start border-4 border-danger"
+            onclick="jumpPublicKesiapan('guru', 'NO_MAPEL')" title="Klik untuk melihat guru yang belum mengatur mapel">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <div>
+                <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.68rem;">Guru Belum Atur Mapel</div>
+                <div class="fs-4 fw-bold text-danger lh-sm mt-1" id="pub-stat-guru-nomapel">-</div>
+                <div class="text-muted" style="font-size: 0.7rem;">Tanpa tugas mengajar</div>
+              </div>
+              <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background: rgba(220,53,69,0.12); color: #dc3545;">
+                <i class="bi bi-person-x-fill fs-5"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card border shadow-sm p-3 h-100 kesiapan-kpi-card border-start border-4 border-warning"
+            onclick="jumpPublicKesiapan('guru', 'ZERO_SOAL')" title="Klik untuk melihat guru yang paket/soalnya masih 0">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <div>
+                <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.68rem;">Guru Soal 0 / Kurang</div>
+                <div class="fs-4 fw-bold text-warning-emphasis lh-sm mt-1" id="pub-stat-guru-nosoal">-</div>
+                <div class="text-muted" style="font-size: 0.7rem;">Belum ada paket / 0 soal</div>
+              </div>
+              <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background: rgba(255,193,7,0.18); color: #997404;">
+                <i class="bi bi-hourglass-split fs-5"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card border shadow-sm p-3 h-100 kesiapan-kpi-card border-start border-4 border-success"
+            onclick="jumpPublicKesiapan('guru', 'READY')" title="Klik untuk melihat guru yang sudah siap ujian">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <div>
+                <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.68rem;">Guru Siap Ujian</div>
+                <div class="fs-4 fw-bold text-success lh-sm mt-1" id="pub-stat-guru-siap">-</div>
+                <div class="text-muted" style="font-size: 0.7rem;">Semua paket berisi soal</div>
+              </div>
+              <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background: rgba(25,135,84,0.12); color: #198754;">
+                <i class="bi bi-check-circle-fill fs-5"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card border shadow-sm p-3 h-100 kesiapan-kpi-card border-start border-4 border-primary"
+            onclick="jumpPublicKesiapan('kelas', 'ISSUES')" title="Klik untuk melihat matriks kelas yang belum mendapat mapel">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <div>
+                <div class="text-muted fw-semibold text-uppercase" style="font-size: 0.68rem;">Kelas Belum Lengkap</div>
+                <div class="fs-4 fw-bold text-primary lh-sm mt-1" id="pub-stat-kelas-kurang">-</div>
+                <div class="text-muted" style="font-size: 0.7rem;" id="pub-stat-kelas-kurang-sub">Cek rombel yang bolong</div>
+              </div>
+              <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background: rgba(13,110,253,0.12); color: #0d6efd;">
+                <i class="bi bi-building-exclamation fs-5"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigasi Tab Utama (Daftar Guru / Monitoring Guru / Monitoring Kelas) -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-4 border-bottom">
+        <ul class="nav nav-pills gap-2" id="public-main-tabs">
+          <li class="nav-item">
+            <button type="button" class="nav-link active fw-semibold rounded-pill px-3" id="btn-pub-tab-daftar"
+              onclick="switchPublicMainTab('daftar')">
+              <i class="bi bi-people-fill me-1"></i> Daftar Guru &amp; Penugasan
+            </button>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-link fw-semibold rounded-pill px-3" id="btn-pub-tab-mon-guru"
+              onclick="switchPublicMainTab('mon-guru')">
+              <i class="bi bi-clipboard2-check-fill me-1"></i> Monitoring Kesiapan Guru
+              <span class="badge bg-danger ms-1 rounded-pill" id="pub-badge-tab-guru">0</span>
+            </button>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-link fw-semibold rounded-pill px-3" id="btn-pub-tab-mon-kelas"
+              onclick="switchPublicMainTab('mon-kelas')">
+              <i class="bi bi-grid-3x3-gap-fill me-1"></i> Monitoring Kelas (Cakupan Mapel)
+              <span class="badge bg-primary ms-1 rounded-pill" id="pub-badge-tab-kelas">0</span>
+            </button>
+          </li>
+        </ul>
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold" onclick="copyPublicKesiapanWaRecap('auto')" title="Salin rekap kesiapan untuk Grup WhatsApp">
+            <i class="bi bi-whatsapp me-1"></i> Salin Rekap WA
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold" onclick="exportPublicKesiapanExcel()">
+            <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 1: DAFTAR GURU & PENUGASAN ==================== -->
+      <div id="pub-panel-daftar">
+
+      <!-- Info Alert -->
+      <div class="alert alert-info border-0 bg-info-subtle text-dark rounded-3 d-flex align-items-start gap-3 mb-4">
+        <i class="bi bi-info-circle-fill fs-4 text-info flex-shrink-0 mt-1"></i>
+        <div class="small">
+          <strong>Petunjuk Guru:</strong>
+          <ol class="mb-0 ps-3 mt-1">
+            <li>Jika belum memiliki akun, klik tombol <strong>"+ Tambah Akun Guru"</strong> untuk mendaftar.</li>
+            <li>Klik tombol <strong>"+ Tambah Mapel"</strong> pada baris nama Anda untuk menentukan mata pelajaran, tingkat kelas, dan jurusan yang diampu.</li>
+            <li>Setelah itu, klik <strong>"Login Guru"</strong> untuk masuk ke portal pembuatan soal ujian (Bank Soal).</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="row g-3 mb-4 align-items-center">
+        <div class="col-lg-6 col-md-12">
+          <div class="position-relative">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" id="filter-search" class="form-control search-input" placeholder="Ketik nama guru, username, mapel, atau rombel..." oninput="filterDataGuru()">
+          </div>
+        </div>
+        <div class="col-lg-3 col-sm-6">
+          <select class="form-select" id="filter-jurusan" onchange="filterDataGuru()">
+            <option value="">Semua Jurusan</option>
+          </select>
+        </div>
+        <div class="col-lg-3 col-sm-6">
+          <select class="form-select" id="filter-tingkat" onchange="filterDataGuru()">
+            <option value="">Semua Tingkat</option>
+            <option value="TINGKAT:X">Tingkat X (Kelas 10)</option>
+            <option value="TINGKAT:XI">Tingkat XI (Kelas 11)</option>
+            <option value="TINGKAT:XII">Tingkat XII (Kelas 12)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Banner Deteksi Tabrakan Mapel & Rombel Antar Guru -->
+      <div id="daftar-guru-conflict-banner" class="mb-4 d-none"></div>
+
+      <!-- Table Container -->
+      <div class="table-responsive border rounded-3 bg-white">
+        <table class="table table-hover align-middle mb-0" id="table-guru-rekap">
+          <thead class="table-light">
+            <tr>
+              <th class="text-center" style="width: 50px;">No</th>
+              <th style="min-width: 170px;">Nama Lengkap Guru</th>
+              <th style="min-width: 130px;">Username Login</th>
+              <th style="min-width: 250px;">Tugas Mengajar (Mapel, Kelas & Jurusan)</th>
+              <th style="min-width: 180px;">Paket Soal Terkait</th>
+              <th class="text-center" style="min-width: 190px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-guru-rekap">
+            <tr>
+              <td colspan="6" class="text-center py-5 text-muted">
+                <span class="spinner-border spinner-border-sm me-2 text-primary"></span>Memuat daftar guru dan penugasan mapel...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State Filter -->
+      <div id="empty-filter-state" class="text-center py-5 d-none">
+        <i class="bi bi-search fs-1 text-muted mb-2 d-block"></i>
+        <h6 class="fw-bold text-secondary">Tidak ada data guru yang cocok</h6>
+        <p class="text-muted small">Coba ubah kata kunci pencarian atau bersihkan filter jurusan/tingkat.</p>
+        <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="resetFilters()">Reset Filter</button>
+      </div>
+      </div> <!-- /#pub-panel-daftar -->
+
+      <!-- ==================== TAB 2: MONITORING KESIAPAN GURU ==================== -->
+      <div id="pub-panel-mon-guru" class="d-none">
+        <div class="row g-2 mb-3 align-items-center">
+          <div class="col-md-4">
+            <div class="input-group input-group-sm">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="text" class="form-control" id="pub-kesiapan-guru-search"
+                placeholder="Cari nama guru, username, atau mapel..." oninput="renderPublicKesiapanGuruTable()">
+            </div>
+          </div>
+          <div class="col-md-4">
+            <select class="form-select form-select-sm fw-semibold" id="pub-kesiapan-guru-status"
+              onchange="renderPublicKesiapanGuruTable()">
+              <option value="ISSUES">⚠️ Hanya yang Belum Siap (Prioritas)</option>
+              <option value="ALL">👥 Semua Status Guru</option>
+              <option value="NO_MAPEL">🔴 Belum Atur Mapel Sama Sekali</option>
+              <option value="NO_PAKET">🟠 Mapel Ada, Belum Ada Paket Soal</option>
+              <option value="ZERO_SOAL">🟡 Paket Ada, Soal Masih 0 / Belum Lengkap</option>
+              <option value="READY">🟢 Sudah Siap Ujian (Semua Paket Terisi)</option>
+            </select>
+          </div>
+          <div class="col-md-4 d-flex justify-content-md-end gap-2">
+            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3"
+              onclick="copyPublicKesiapanWaRecap('guru')">
+              <i class="bi bi-whatsapp me-1"></i> Salin Daftar Guru Belum Siap
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive border rounded-3 bg-white">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="text-center" style="width: 45px;">No</th>
+                <th style="min-width: 185px;">Nama Guru &amp; Username</th>
+                <th style="min-width: 160px;">Status Kesiapan</th>
+                <th style="min-width: 215px;">Penugasan Mapel &amp; Rombel</th>
+                <th style="min-width: 230px;">Status Paket &amp; Jumlah Soal</th>
+                <th class="text-center" style="min-width: 165px;">Aksi Cepat</th>
+              </tr>
+            </thead>
+            <tbody id="pub-tbody-kesiapan-guru">
+              <tr>
+                <td colspan="6" class="text-center py-4 text-muted">
+                  <span class="spinner-border spinner-border-sm me-2 text-primary"></span>Menghitung kesiapan guru...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: MONITORING KELAS (CAKUPAN MAPEL) ==================== -->
+      <div id="pub-panel-mon-kelas" class="d-none">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div class="btn-group btn-group-sm" role="group" id="pub-kesiapan-tingkat-pills">
+            <button type="button" class="btn btn-primary fw-semibold" data-tingkat="X"
+              onclick="selectPublicKesiapanTingkat('X')">
+              Tingkat X <span class="badge bg-light text-dark ms-1" id="pub-badge-tingkat-X">0</span>
+            </button>
+            <button type="button" class="btn btn-outline-primary fw-semibold" data-tingkat="XI"
+              onclick="selectPublicKesiapanTingkat('XI')">
+              Tingkat XI <span class="badge bg-secondary-subtle text-dark ms-1" id="pub-badge-tingkat-XI">0</span>
+            </button>
+            <button type="button" class="btn btn-outline-primary fw-semibold" data-tingkat="XII"
+              onclick="selectPublicKesiapanTingkat('XII')">
+              Tingkat XII <span class="badge bg-secondary-subtle text-dark ms-1" id="pub-badge-tingkat-XII">0</span>
+            </button>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <select class="form-select form-select-sm" id="pub-kesiapan-kelas-jurusan" style="width: auto; min-width: 145px;"
+              onchange="renderPublicKesiapanKelasMatrix()">
+              <option value="">Semua Jurusan</option>
+            </select>
+            <div class="form-check form-switch mb-0 ms-1">
+              <input class="form-check-input" type="checkbox" id="pub-kesiapan-kelas-only-issues"
+                onchange="renderPublicKesiapanKelasMatrix()">
+              <label class="form-check-label small fw-semibold text-dark" for="pub-kesiapan-kelas-only-issues">
+                Hanya Kelas Bermasalah
+              </label>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3"
+              data-bs-toggle="collapse" data-bs-target="#pub-collapse-target-mapel">
+              <i class="bi bi-list-check me-1"></i> Target Mapel Wajib
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3"
+              onclick="copyPublicKesiapanWaRecap('kelas')">
+              <i class="bi bi-whatsapp me-1"></i> Salin Rekap Kelas
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel Opsional: Target Mapel Wajib Tambahan -->
+        <div class="collapse mb-3" id="pub-collapse-target-mapel">
+          <div class="p-3 border rounded-3 bg-light">
+            <h6 class="fw-bold mb-1 text-dark">
+              <i class="bi bi-bookmark-plus-fill text-primary me-1"></i>
+              Target Mapel Wajib Tambahan — <span id="pub-target-tingkat-label" class="text-primary">Tingkat X</span>
+            </h6>
+            <p class="small text-muted mb-2">
+              Tambahkan nama mapel wajib yang <strong>sama sekali belum dibuat oleh satu guru pun</strong> di tingkat ini agar langsung terdeteksi pada matriks di bawah.
+            </p>
+            <div class="input-group input-group-sm mb-2" style="max-width: 480px;">
+              <input type="text" class="form-control" id="pub-input-target-mapel"
+                placeholder="Ketik nama mapel wajib, lalu klik Tambah..."
+                onkeydown="if(event.key==='Enter'){event.preventDefault();addPublicCustomTargetMapel();}">
+              <button type="button" class="btn btn-primary fw-semibold" onclick="addPublicCustomTargetMapel()">
+                <i class="bi bi-plus-circle me-1"></i> Tambah
+              </button>
+            </div>
+            <div id="pub-list-custom-target-mapel" class="d-flex flex-wrap gap-1"></div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Kelas Bolong / Bermasalah -->
+        <div id="pub-kesiapan-kelas-summary-box" class="mb-3"></div>
+
+        <!-- Legenda -->
+        <div class="d-flex flex-wrap align-items-center gap-2 small mb-2 px-1">
+          <span class="fw-semibold text-muted me-1">Keterangan:</span>
+          <span class="badge bg-success-subtle text-success border border-success-subtle">✅ Siap (&gt; 0 Soal)</span>
+          <span class="badge bg-warning-subtle text-dark border border-warning-subtle">⚠️ 0 Soal / Belum Ada Paket</span>
+          <span class="badge bg-danger-subtle text-danger border border-danger-subtle">❌ Belum Dapat Mapel</span>
+          <span class="badge bg-danger text-white">🔥 Ganda / Tabrakan</span>
+          <span class="badge bg-light text-muted border">— Bukan Jurusannya / Opsional</span>
+        </div>
+
+        <!-- Matriks Kelas x Mapel -->
+        <div class="table-responsive border rounded-3 bg-white" style="max-height: 540px; overflow: auto;">
+          <table class="table table-bordered table-sm align-middle mb-0 kesiapan-matrix-table">
+            <thead class="table-light sticky-top" id="pub-thead-kesiapan-kelas">
+              <tr>
+                <th class="sticky-col px-3 py-2">Kelas / Rombel</th>
+              </tr>
+            </thead>
+            <tbody id="pub-tbody-kesiapan-kelas">
+              <tr>
+                <td class="text-center py-4 text-muted">Memuat matriks cakupan kelas...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Tambah Akun Guru Baru -->
+  <div class="modal fade" id="guruFormModal" tabindex="-1" aria-labelledby="guruFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 1rem;">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold" id="guruFormTitle">
+            <i class="bi bi-person-plus-fill me-2 text-primary"></i>Buat Akun Guru Baru
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="form-guru-crud" onsubmit="handleGuruCrudSubmit(event)">
+          <input type="hidden" id="guru-id">
+          <div class="modal-body p-4">
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="crud-guru-username" class="form-label fw-semibold">
+                  Username Login Guru <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                  <input type="text" class="form-control" id="crud-guru-username" placeholder="Contoh: guru_budi atau budi12" required autocomplete="off">
+                </div>
+                <small class="text-muted">Gunakan huruf kecil atau angka tanpa spasi untuk kemudahan login.</small>
+              </div>
+
+              <div class="col-12">
+                <label for="crud-guru-nama" class="form-label fw-semibold">
+                  Nama Lengkap & Gelar <span class="text-danger">*</span>
+                </label>
+                <input type="text" class="form-control" id="crud-guru-nama" placeholder="Contoh: Bpk. Noferson, S.Pd, M.Eng" required>
+              </div>
+
+              <div class="col-12">
+                <label for="crud-guru-pass" class="form-label fw-semibold">
+                  Password Login Guru <span class="text-danger" id="crud-guru-pass-required">*</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
+                  <input type="password" class="form-control" id="crud-guru-pass" placeholder="Buat password login guru">
+                  <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('crud-guru-pass')">
+                    <i class="bi bi-eye" id="crud-guru-pass-eye"></i>
+                  </button>
+                </div>
+                <small class="text-muted d-block mt-1" id="crud-guru-pass-help">Wajib diisi untuk akun baru.</small>
+              </div>
+            </div>
+
+            <div class="alert alert-light border small text-muted mt-3 mb-0">
+              <i class="bi bi-info-circle text-primary me-1"></i> Setelah akun dibuat, Anda dapat langsung menambahkan mata pelajaran, tingkat kelas, dan jurusannya melalui tombol <strong>+ Tambah Mapel</strong> di tabel.
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary fw-bold px-4" id="btn-save-guru-crud">
+              <i class="bi bi-save me-1"></i> Simpan Akun Guru
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Atur Mata Pelajaran Guru (Multi-Mapel, Tingkat & Jurusan) -->
+  <div class="modal fade" id="modal-penugasan-guru" tabindex="-1" aria-labelledby="penugasanGuruTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 1rem;">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold" id="penugasanGuruTitle">
+            <i class="bi bi-journal-bookmark-fill me-2 text-primary"></i>Atur Mata Pelajaran Guru
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <input type="hidden" id="penugasan-guru-id">
+
+          <div class="alert alert-info py-2 px-3 small d-flex align-items-center mb-3">
+            <i class="bi bi-info-circle-fill fs-5 me-2 text-primary flex-shrink-0"></i>
+            <div>
+              Tambahkan mata pelajaran yang diajar oleh guru ini. Satu guru bisa ditambahkan <strong>banyak mapel</strong> dengan tingkat kelas dan jurusan masing-masing (misal: <em>Matematika Kelas XI Semua Jurusan</em> dan <em>Koding Kelas X TKJ</em>).
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0 text-dark">
+              <i class="bi bi-list-check me-1"></i>Daftar Mata Pelajaran yang Diampu:
+            </h6>
+            <button type="button" class="btn btn-sm btn-success fw-bold" onclick="addPenugasanRow()">
+              <i class="bi bi-plus-circle me-1"></i>+ Tambah Mapel
+            </button>
+          </div>
+
+          <div class="border rounded-3 bg-white mb-3" style="min-height: 220px; overflow: visible;">
+            <table class="table table-bordered table-sm align-middle mb-0" id="table-penugasan-mapel">
+              <thead class="table-light">
+                <tr>
+                  <th style="min-width: 190px;">Mata Pelajaran</th>
+                  <th style="min-width: 210px;"><i class="bi bi-mortarboard me-1 text-primary"></i>Tingkat / Kelas</th>
+                  <th style="min-width: 190px;"><i class="bi bi-diagram-3 me-1 text-info"></i>Jurusan</th>
+                  <th class="text-center" style="width: 50px;">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-penugasan-mapel">
+                <!-- Baris penugasan dinamis -->
+              </tbody>
+            </table>
+          </div>
+
+          <div id="penugasan-conflict-warning" class="alert alert-warning border-warning d-none py-2 px-3 small mb-3"></div>
+
+          <div class="card bg-light border-0 p-3 mb-2">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="chk-auto-create-paket" checked>
+              <label class="form-check-label small fw-semibold text-dark" for="chk-auto-create-paket">
+                <i class="bi bi-lightning-charge-fill text-warning me-1"></i>Otomatis buatkan wadah Paket Soal di Bank Soal jika belum ada
+              </label>
+            </div>
+            <small class="text-muted ms-4">
+              Sistem akan otomatis membuat wadah paket ujian di Bank Soal (misal: <code>Matematika - Tingkat XI</code> &amp; <code>Koding - Kelas X</code>) dan langsung menugaskannya ke akun guru ini sehingga guru tinggal mengisi butir soal.
+            </small>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-primary fw-bold px-4" id="btn-save-penugasan-guru" onclick="savePenugasanGuru()">
+            <i class="bi bi-save me-1"></i> Simpan Penugasan Mapel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center py-4 text-muted small">
+    &copy; 2026 CBT SMKN 1 Lempuing &bull; Dikembangkan untuk Penilaian & Evaluasi Pembelajaran Digital
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <script src="js/config.js?v=93"></script>
+  <script src="js/supabase-config.js?v=93"></script>
+  <script src="js/db-adapter.js?v=93"></script>
+
+  <script>
+    let allGuruList = [];
+    let allPaketMap = new Map();
+    let allPaketList = [];
+    let allKelasList = [];
+    let allJurusanList = [];
+    let masterCatalog = { kelas: [], jurusan: [] };
+    let pesertaCatalog = { kelas: [], jurusan: [] };
+
+    let guruFormModalInstance = null;
+    let penugasanGuruModalInstance = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Inisialisasi modal Bootstrap
+      const gModalEl = document.getElementById('guruFormModal');
+      if (gModalEl) guruFormModalInstance = new bootstrap.Modal(gModalEl);
+
+      const pModalEl = document.getElementById('modal-penugasan-guru');
+      if (pModalEl) penugasanGuruModalInstance = new bootstrap.Modal(pModalEl);
+
+      await loadDataPublic();
+    });
+
+    async function loadDataPublic() {
+      const tbody = document.getElementById('tbody-guru-rekap');
+      try {
+        const [guruRes, paketRes, kelasRes, jurusanRes, masterRes, pesertaRes] = await Promise.all([
+          DB.getGuruList(),
+          DB.getPaketList(),
+          (typeof DB.getKelasList === 'function') ? DB.getKelasList() : [],
+          (typeof DB.getJurusanList === 'function') ? DB.getJurusanList() : [],
+          (typeof DB.getMasterCatalog === 'function') ? DB.getMasterCatalog() : { kelas: [], jurusan: [] },
+          (typeof DB.getPublicKelasJurusanFromPeserta === 'function') ? DB.getPublicKelasJurusanFromPeserta() : { kelas: [], jurusan: [] }
+        ]);
+
+        allGuruList = Array.isArray(guruRes) ? guruRes : [];
+        allPaketList = Array.isArray(paketRes) ? paketRes : [];
+        allKelasList = Array.isArray(kelasRes) ? kelasRes : [];
+        allJurusanList = Array.isArray(jurusanRes) ? jurusanRes : [];
+        masterCatalog = (masterRes && typeof masterRes === 'object') ? masterRes : { kelas: [], jurusan: [] };
+        pesertaCatalog = (pesertaRes && typeof pesertaRes === 'object') ? pesertaRes : { kelas: [], jurusan: [] };
+
+        allPaketMap.clear();
+        allPaketList.forEach(p => {
+          allPaketMap.set(String(p.id), p);
+        });
+
+        // Update stats
+        document.getElementById('stat-total-guru').innerHTML = `<i class="bi bi-people me-1"></i> ${allGuruList.length} Akun Guru`;
+        document.getElementById('stat-total-paket').innerHTML = `<i class="bi bi-journal-check me-1"></i> ${allPaketList.length} Paket Ujian`;
+
+        populateFilterJurusan();
+        renderTable(allGuruList);
+
+        // Hitung jumlah soal per paket & perbarui Monitoring Kesiapan (Publik tanpa login)
+        recomputeAndRenderPublicKesiapan();
+        hydratePublicPaketSoalCounts(true).then(() => {
+          recomputeAndRenderPublicKesiapan();
+        }).catch(e => console.warn('Gagal hitung soal publik:', e));
+
+        // Jika browser ini sedang memiliki sesi Admin Supabase, sinkronkan katalog paket publik ke DB agar komputer lain tanpa login melihat data yang sama persis
+        if (allPaketList.length > 0 && window.supabaseClient && typeof DB.syncPublicPaketCatalog === 'function') {
+          window.supabaseClient.auth.getSession().then(({ data }) => {
+            if (data && data.session) {
+              DB.syncPublicPaketCatalog(allPaketList).catch(() => {});
+            }
+          }).catch(() => {});
+        }
+      } catch (err) {
+        console.error('Gagal memuat data:', err);
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="text-center py-4 text-danger">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>Gagal memuat data guru. Silakan muat ulang halaman.
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function populateFilterJurusan() {
+      const jList = getAllAvailableJurusanNames();
+      const opts = '<option value="">Semua Jurusan</option>' + jList.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join('');
+      const sel = document.getElementById('filter-jurusan');
+      if (sel) sel.innerHTML = opts;
+      const selPubKls = document.getElementById('pub-kesiapan-kelas-jurusan');
+      if (selPubKls) {
+        const prev = selPubKls.value;
+        selPubKls.innerHTML = opts;
+        if (prev && jList.includes(prev)) selPubKls.value = prev;
+      }
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById('tbody-guru-rekap');
+      const emptyState = document.getElementById('empty-filter-state');
+      if (!tbody) return;
+
+      if (!list || list.length === 0) {
+        tbody.innerHTML = '';
+        if (emptyState) emptyState.classList.remove('d-none');
+        return;
+      }
+
+      if (emptyState) emptyState.classList.add('d-none');
+
+      // Evaluasi tabrakan pembagian kelas global antar seluruh guru
+      const { conflictsByGuruId, allCollisions } = findAllGuruAssignmentConflicts(allGuruList, allPaketList);
+      renderConflictSummaryBanner('daftar-guru-conflict-banner', allCollisions);
+
+      const rows = list.map((g, idx) => {
+        // Cek apakah akun guru ini terlibat dalam tabrakan kelas
+        const myConflicts = conflictsByGuruId.get(String(g.id)) || [];
+        let conflictBadgeHtml = '';
+        if (myConflicts.length > 0) {
+          const cTexts = myConflicts.map(c => `• Mapel <strong>${escapeHtml(c.mapel)}</strong> (${escapeHtml(c.overlapText)}) ganda dg <strong>${escapeHtml(c.otherGuruName)}</strong>`).join('<br>');
+          conflictBadgeHtml = `
+            <div class="alert alert-danger py-1 px-2 mt-2 mb-0 small rounded-2 border-danger d-flex align-items-start gap-1 shadow-sm" style="font-size: 0.72rem; line-height: 1.35;">
+              <i class="bi bi-exclamation-triangle-fill text-danger flex-shrink-0 mt-1"></i>
+              <div>
+                <strong class="text-danger d-block">Tabrakan Kelas:</strong>
+                ${cTexts}
+              </div>
+            </div>
+          `;
+        }
+        // 1. Tugas Mengajar (Penugasan Mapel)
+        let penugasanList = [];
+        if (Array.isArray(g.penugasan_mapel)) {
+          penugasanList = g.penugasan_mapel;
+        } else if (typeof g.penugasan_mapel === 'string' && g.penugasan_mapel.trim()) {
+          try {
+            const parsed = JSON.parse(g.penugasan_mapel);
+            if (Array.isArray(parsed)) penugasanList = parsed;
+          } catch (e) {}
+        }
+
+        let mapelHtml = '';
+        if (penugasanList.length > 0) {
+          mapelHtml = penugasanList.map(item => {
+            const jText = (item.jurusan && item.jurusan.toUpperCase() !== 'SEMUA') ? item.jurusan : 'Semua Jurusan';
+            let kText = 'Semua Kelas';
+            if (item.tingkat && item.tingkat.toUpperCase() !== 'SEMUA') {
+              kText = item.tingkat.split(',').map(k => {
+                const clean = k.trim();
+                return clean.toUpperCase().startsWith('TINGKAT:') ? `Tingkat ${clean.split(':')[1]}` : clean;
+              }).filter(Boolean).join(', ');
+            }
+            return `
+              <div class="d-inline-flex align-items-center gap-1 border rounded px-2 py-1 bg-light me-1 mb-1 shadow-sm badge-mapel-item">
+                <i class="bi bi-book text-primary"></i>
+                <strong class="text-dark">${escapeHtml(item.mapel)}</strong>
+                <span class="badge bg-primary-subtle text-primary border" style="font-size: 0.68rem;" title="${escapeAttr(kText)}">${escapeHtml(kText)}</span>
+                <span class="badge bg-info-subtle text-dark border" style="font-size: 0.68rem;" title="${escapeAttr(jText)}">${escapeHtml(jText)}</span>
+              </div>
+            `;
+          }).join('');
+        } else if (g.mapel_diampu) {
+          const mapels = String(g.mapel_diampu).split(',').map(m => m.trim()).filter(Boolean);
+          mapelHtml = mapels.map(m => `<span class="badge bg-success-subtle text-success border me-1 mb-1 px-2 py-1">${escapeHtml(m)}</span>`).join('') +
+            `<div class="small text-muted mt-1"><span class="badge bg-secondary-subtle text-secondary border me-1">${escapeHtml(g.kelas_diampu || 'Semua Kelas')}</span> <span class="badge bg-secondary-subtle text-secondary border">${escapeHtml(g.jurusan_diampu || 'Semua Jurusan')}</span></div>`;
+        } else {
+          mapelHtml = `<span class="badge bg-warning-subtle text-dark border"><i class="bi bi-exclamation-circle me-1"></i>Belum diatur</span>`;
+        }
+
+        // 2. Paket Soal Terkait
+        let rawPaketIds = [];
+        if (Array.isArray(g.paket_ids)) {
+          rawPaketIds = g.paket_ids;
+        } else if (typeof g.paket_ids === 'string' && g.paket_ids.trim()) {
+          try {
+            const parsed = JSON.parse(g.paket_ids);
+            if (Array.isArray(parsed)) rawPaketIds = parsed;
+          } catch (e) {}
+        }
+
+        // Deduplikasi dan buang ID paket yang sudah tidak ada di Bank Soal (ID Hantu)
+        const validPaketIds = [];
+        const seenIds = new Set();
+        let hasDeadOrDuplicateIds = false;
+
+        rawPaketIds.forEach(pid => {
+          const sId = String(pid).trim();
+          if (!sId) return;
+          if (seenIds.has(sId)) {
+            hasDeadOrDuplicateIds = true;
+            return;
+          }
+          seenIds.add(sId);
+          if (allPaketMap.has(sId)) {
+            validPaketIds.push(sId);
+          } else {
+            hasDeadOrDuplicateIds = true; // Paket aslinya sudah terhapus dari Bank Soal
+          }
+        });
+
+        // Background Self-Healing Otomatis: jika ada ID hantu/duplikat, bersihkan langsung di database
+        if (hasDeadOrDuplicateIds && g.id) {
+          g.paket_ids = validPaketIds;
+          DB.saveGuru(g.id, {
+            username: g.username,
+            nama_lengkap: g.nama_lengkap,
+            mapel_diampu: g.mapel_diampu || '',
+            jurusan_diampu: g.jurusan_diampu || '',
+            kelas_diampu: g.kelas_diampu || '',
+            paket_ids: validPaketIds,
+            penugasan_mapel: penugasanList
+          }).catch(err => console.warn('Self-heal paket_ids gagal:', err));
+        }
+
+        // Gabungkan paket eksplisit (validPaketIds) DENGAN paket lain yang cocok dari penugasan_mapel (agar jika paket_ids baru terisi sebagian, mapel lain tetap muncul!)
+        const explicitBadgeSet = new Set(validPaketIds.map(String));
+        const otherOwnedInTable = new Set();
+        (allGuruList || []).forEach(og => {
+          if (!og || String(og.id) === String(g.id)) return;
+          let op = [];
+          if (Array.isArray(og.paket_ids)) op = og.paket_ids;
+          else if (typeof og.paket_ids === 'string' && og.paket_ids.trim()) {
+            try { op = JSON.parse(og.paket_ids) || []; } catch (e) {}
+          }
+          op.forEach(x => { if (x) otherOwnedInTable.add(String(x)); });
+        });
+
+        const explicitBadgesHtml = validPaketIds.map(pid => {
+          const pk = allPaketMap.get(String(pid));
+          if (!pk) return '';
+          const pName = getCleanPaketName(pk.nama_paket, pk.kelas, pk.jurusan);
+          return `
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1 mb-1 d-inline-flex align-items-center gap-1" style="font-size: 0.72rem;">
+              <i class="bi bi-journal-check"></i>
+              <span>${escapeHtml(pName)}</span>
+              <button type="button" class="btn-close" style="font-size: 0.48rem; width: 0.5rem; height: 0.5rem;"
+                onclick="quickDeleteGuruPaket('${escapeAttr(g.id)}', '${escapeAttr(pid)}', '${escapeAttr(pName)}')"
+                title="Hapus paket soal ini"></button>
+            </span>
+          `;
+        }).filter(Boolean).join('');
+
+        const dynamicMatched = [];
+        if (penugasanList.length > 0) {
+          penugasanList.forEach(item => {
+            const itemFam = normalizeMapelFamily(item.mapel);
+            allPaketList.forEach(pk => {
+              const pkIdStr = String(pk.id);
+              if (explicitBadgeSet.has(pkIdStr) || otherOwnedInTable.has(pkIdStr)) return;
+              const pClean = getCleanPaketName(pk.nama_paket, pk.kelas, pk.jurusan);
+              const pBase = (pClean.split(' - ')[0] || pk.nama_paket || '').split(' (')[0].trim();
+              const pFam = normalizeMapelFamily(pBase);
+              const sameM = (pFam && itemFam && pFam === itemFam) ||
+                String(pk.nama_paket || '').toLowerCase().includes(String(item.mapel || '').toLowerCase()) ||
+                String(item.mapel || '').toLowerCase().includes(pBase.toLowerCase());
+              if (!sameM) return;
+              if (!hasJurusanOverlap(pk.jurusan, item.jurusan)) return;
+              if (getOverlappingClasses(pk.kelas, item.tingkat).length === 0) return;
+              if (!dynamicMatched.some(m => String(m.id) === pkIdStr)) {
+                dynamicMatched.push(pk);
+              }
+            });
+          });
+        } else if (g.mapel_diampu) {
+          const gMapels = String(g.mapel_diampu).split(/[,;/|]+/).map(s => s.trim()).filter(Boolean);
+          gMapels.forEach(m => {
+            const mFam = normalizeMapelFamily(m);
+            allPaketList.forEach(pk => {
+              const pkIdStr = String(pk.id);
+              if (explicitBadgeSet.has(pkIdStr) || otherOwnedInTable.has(pkIdStr)) return;
+              const pClean = getCleanPaketName(pk.nama_paket, pk.kelas, pk.jurusan);
+              const pBase = (pClean.split(' - ')[0] || pk.nama_paket || '').split(' (')[0].trim();
+              const pFam = normalizeMapelFamily(pBase);
+              const sameM = (pFam && mFam && pFam === mFam) ||
+                String(pk.nama_paket || '').toLowerCase().includes(m.toLowerCase()) ||
+                m.toLowerCase().includes(pBase.toLowerCase());
+              if (!sameM) return;
+              if (!hasJurusanOverlap(pk.jurusan, g.jurusan_diampu)) return;
+              if (getOverlappingClasses(pk.kelas, g.kelas_diampu).length === 0) return;
+              if (!dynamicMatched.some(m => String(m.id) === pkIdStr)) {
+                dynamicMatched.push(pk);
+              }
+            });
+          });
+        }
+
+        const dynamicBadgesHtml = dynamicMatched.map(pk => {
+          const pName = getCleanPaketName(pk.nama_paket, pk.kelas, pk.jurusan);
+          return `
+            <span class="badge bg-info-subtle text-dark border border-info-subtle me-1 mb-1 d-inline-flex align-items-center gap-1" style="font-size: 0.72rem;" title="Terhubung otomatis via penugasan mapel">
+              <i class="bi bi-magic text-primary"></i>
+              <span>${escapeHtml(pName)}</span>
+            </span>
+          `;
+        }).join('');
+
+        const paketBadges = (explicitBadgesHtml || dynamicBadgesHtml)
+          ? (explicitBadgesHtml + dynamicBadgesHtml)
+          : `<span class="badge bg-light text-muted border" style="font-size: 0.72rem;"><i class="bi bi-magic me-1"></i>Otomatis</span>`;
+
+        // 3. Tombol Aksi (+ Tambah Mapel & Login Guru)
+        const loginUrl = `login-admin.html?v=93&role=guru&username=${encodeURIComponent(g.username || '')}`;
+
+        return `
+          <tr>
+            <td class="text-center fw-bold text-muted">${idx + 1}</td>
+            <td>
+              <div class="fw-bold text-dark">${escapeHtml(g.nama_lengkap || '-')}</div>
+            </td>
+            <td>
+              <span class="badge bg-secondary-subtle text-dark font-monospace px-2 py-1 border" style="font-size: 0.82rem;">
+                <i class="bi bi-person me-1"></i>${escapeHtml(g.username || '-')}
+              </span>
+            </td>
+            <td>${mapelHtml}${conflictBadgeHtml}</td>
+            <td>${paketBadges}</td>
+            <td class="text-center">
+              <div class="d-flex align-items-center justify-content-center gap-1 flex-wrap">
+                <button type="button" class="btn btn-sm btn-success fw-bold px-2 py-1 rounded-pill shadow-sm" onclick="openPenugasanGuruModal('${escapeAttr(g.id)}')" title="Atur & Tambah Mapel yang Diampu Guru Ini">
+                  <i class="bi bi-plus-circle me-1"></i>+ Tambah Mapel
+                </button>
+                <a href="${loginUrl}" class="btn btn-sm btn-outline-primary fw-bold px-2 py-1 rounded-pill shadow-sm" title="Login Guru ke Bank Soal">
+                  <i class="bi bi-box-arrow-in-right me-1"></i>Login Guru
+                </a>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = rows.join('');
+    }
+
+    function filterDataGuru() {
+      const q = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
+      const jur = (document.getElementById('filter-jurusan')?.value || '').toUpperCase().trim();
+      const tkt = (document.getElementById('filter-tingkat')?.value || '').toUpperCase().trim();
+
+      const filtered = allGuruList.filter(g => {
+        // Filter Pencarian Teks
+        if (q) {
+          const name = String(g.nama_lengkap || '').toLowerCase();
+          const user = String(g.username || '').toLowerCase();
+          const mapel = String(g.mapel_diampu || '').toLowerCase();
+          const kls = String(g.kelas_diampu || '').toLowerCase();
+          const jurStr = String(g.jurusan_diampu || '').toLowerCase();
+          const matchQ = name.includes(q) || user.includes(q) || mapel.includes(q) || kls.includes(q) || jurStr.includes(q);
+          if (!matchQ) return false;
+        }
+
+        // Filter Jurusan
+        if (jur) {
+          const gJurList = String(g.jurusan_diampu || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+          if (gJurList.length > 0 && !gJurList.includes('SEMUA') && !gJurList.includes(jur)) {
+            return false;
+          }
+        }
+
+        // Filter Tingkat
+        if (tkt) {
+          const tVal = tkt.replace('TINGKAT:', '').trim();
+          const gKls = String(g.kelas_diampu || '').toUpperCase();
+          if (gKls && gKls !== 'SEMUA') {
+            const hasTingkat = gKls.includes(tkt) || gKls.includes(`TINGKAT ${tVal}`) || gKls.split(',').some(k => k.trim().startsWith(tVal + ' '));
+            if (!hasTingkat) return false;
+          }
+        }
+
+        return true;
+      });
+
+      renderTable(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-jurusan').value = '';
+      document.getElementById('filter-tingkat').value = '';
+      renderTable(allGuruList);
+    }
+
+    // =============================================================
+    // FORM BUAT AKUN GURU BARU (MODAL)
+    // =============================================================
+    function openGuruForm() {
+      const f = document.getElementById('form-guru-crud');
+      if (f) f.reset();
+      document.getElementById('guru-id').value = '';
+      document.getElementById('guruFormTitle').innerHTML = `<i class="bi bi-person-plus-fill me-2 text-primary"></i>Buat Akun Guru Baru`;
+      document.getElementById('crud-guru-pass').required = true;
+      const passReq = document.getElementById('crud-guru-pass-required');
+      if (passReq) passReq.classList.remove('d-none');
+      document.getElementById('crud-guru-pass-help').innerText = "Wajib diisi untuk akun guru baru.";
+
+      if (guruFormModalInstance) guruFormModalInstance.show();
+    }
+
+    async function handleGuruCrudSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('guru-id').value;
+      const username = document.getElementById('crud-guru-username').value.trim();
+      const nama = document.getElementById('crud-guru-nama').value.trim();
+      const pass = document.getElementById('crud-guru-pass').value;
+
+      if (!username || !nama) {
+        Swal.fire('Data Belum Lengkap', 'Username dan Nama Lengkap guru wajib diisi.', 'warning');
+        return;
+      }
+
+      const existing = id ? (allGuruList || []).find(item => String(item.id) === String(id)) : null;
+
+      const btn = document.getElementById('btn-save-guru-crud');
+      btn.disabled = true;
+
+      try {
+        const saved = await DB.saveGuru(id, {
+          username,
+          nama_lengkap: nama,
+          mapel_diampu: existing ? (existing.mapel_diampu || '') : '',
+          jurusan_diampu: existing ? (existing.jurusan_diampu || '') : '',
+          kelas_diampu: existing ? (existing.kelas_diampu || '') : '',
+          paket_ids: existing ? (existing.paket_ids || []) : [],
+          penugasan_mapel: existing ? (existing.penugasan_mapel || []) : []
+        }, pass);
+
+        if (guruFormModalInstance) guruFormModalInstance.hide();
+        await loadDataPublic();
+
+        if (!id && saved && saved.id) {
+          const ask = await Swal.fire({
+            title: 'Akun Guru Berhasil Dibuat!',
+            html: `Akun untuk <strong>${escapeHtml(nama)}</strong> dengan username <code>${escapeHtml(username)}</code> telah aktif.<br><br>Apakah Anda ingin langsung menambahkan mata pelajaran yang diampu guru ini?`,
+            icon: 'success',
+            showCancelButton: true,
+            confirmButtonText: '<i class="bi bi-plus-circle me-1"></i> Ya, Tambah Mapel Sekarang',
+            cancelButtonText: 'Nanti Lewat Tabel',
+            confirmButtonColor: '#198754',
+            cancelButtonColor: '#6c757d'
+          });
+          if (ask.isConfirmed) {
+            openPenugasanGuruModal(saved.id);
+          }
+        } else {
+          Swal.fire('Berhasil Disimpan', `Data akun guru "${nama}" berhasil diperbarui.`, 'success');
+        }
+      } catch (err) {
+        Swal.fire('Gagal Menyimpan', err.message || 'Terjadi kesalahan saat menyimpan akun guru.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const input = document.getElementById(inputId);
+      const eye = document.getElementById(inputId + '-eye');
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (eye) { eye.classList.remove('bi-eye'); eye.classList.add('bi-eye-slash'); }
+      } else {
+        input.type = 'password';
+        if (eye) { eye.classList.remove('bi-eye-slash'); eye.classList.add('bi-eye'); }
+      }
+    }
+
+    // =============================================================
+    // PENUGASAN MAPEL GURU (MULTI-MAPEL, TINGKAT & JURUSAN)
+    // =============================================================
+    function openPenugasanGuruModal(id) {
+      const g = (allGuruList || []).find(item => String(item.id) === String(id));
+      if (!g) return;
+
+      document.getElementById('penugasan-guru-id').value = g.id;
+      document.getElementById('penugasanGuruTitle').innerHTML = `
+        <i class="bi bi-journal-bookmark-fill me-2 text-primary"></i>Atur Mata Pelajaran: <strong>${escapeHtml(g.nama_lengkap || g.username)}</strong>
+      `;
+
+      const tbody = document.getElementById('tbody-penugasan-mapel');
+      if (tbody) tbody.innerHTML = '';
+
+      let list = [];
+      if (Array.isArray(g.penugasan_mapel)) {
+        list = g.penugasan_mapel;
+      } else if (typeof g.penugasan_mapel === 'string' && g.penugasan_mapel.trim()) {
+        try {
+          const parsed = JSON.parse(g.penugasan_mapel);
+          if (Array.isArray(parsed)) list = parsed;
+        } catch (e) {}
+      }
+
+      // Jika belum ada penugasan_mapel tapi ada mapel_diampu legacy, konversi otomatis
+      if (list.length === 0 && g.mapel_diampu) {
+        const mapels = String(g.mapel_diampu).split(',').map(m => m.trim()).filter(Boolean);
+        const jStr = String(g.jurusan_diampu || '').trim();
+        const kStr = String(g.kelas_diampu || '').trim();
+        mapels.forEach(m => {
+          list.push({ mapel: m, tingkat: kStr, jurusan: jStr });
+        });
+      }
+
+      if (list.length > 0) {
+        list.forEach(item => addPenugasanRow(item));
+      } else {
+        addPenugasanRow(); // buat 1 baris baru siap isi
+      }
+
+      updatePenugasanConflictWarning();
+
+      if (penugasanGuruModalInstance) {
+        penugasanGuruModalInstance.show();
+      }
+    }
+
+    function updatePenugasanKelasLabel(tr) {
+      const allChk = tr.querySelector('.chk-kelas-all');
+      const checkedItems = Array.from(tr.querySelectorAll('.chk-kelas-item:checked'));
+      const labelEl = tr.querySelector('.penugasan-dropdown-kelas .dropdown-label');
+      if (!labelEl) return;
+
+      if (allChk && allChk.checked) {
+        labelEl.textContent = 'Semua Kelas (Umum)';
+        labelEl.className = 'dropdown-label text-truncate text-muted';
+        return;
+      }
+
+      if (checkedItems.length === 0) {
+        if (allChk) allChk.checked = true;
+        labelEl.textContent = 'Semua Kelas (Umum)';
+        labelEl.className = 'dropdown-label text-truncate text-muted';
+        return;
+      }
+
+      const labels = checkedItems.map(c => c.dataset.label || c.value);
+      if (labels.length <= 2) {
+        labelEl.textContent = labels.join(', ');
+      } else {
+        labelEl.textContent = `${labels.slice(0, 2).join(', ')} (+${labels.length - 2})`;
+      }
+      labelEl.className = 'dropdown-label text-truncate fw-semibold text-primary';
+    }
+
+    function updatePenugasanJurusanLabel(tr) {
+      const allChk = tr.querySelector('.chk-jurusan-all');
+      const checkedItems = Array.from(tr.querySelectorAll('.chk-jurusan-item:checked'));
+      const labelEl = tr.querySelector('.penugasan-dropdown-jurusan .dropdown-label');
+      if (!labelEl) return;
+
+      if (allChk && allChk.checked) {
+        labelEl.textContent = 'Semua Jurusan (Umum)';
+        labelEl.className = 'dropdown-label text-truncate text-muted';
+        return;
+      }
+
+      if (checkedItems.length === 0) {
+        if (allChk) allChk.checked = true;
+        labelEl.textContent = 'Semua Jurusan (Umum)';
+        labelEl.className = 'dropdown-label text-truncate text-muted';
+        return;
+      }
+
+      const labels = checkedItems.map(c => c.dataset.label || c.value);
+      if (labels.length <= 2) {
+        labelEl.textContent = labels.join(', ');
+      } else {
+        labelEl.textContent = `${labels.slice(0, 2).join(', ')} (+${labels.length - 2})`;
+      }
+      labelEl.className = 'dropdown-label text-truncate fw-semibold text-primary';
+    }
+
+    function addPenugasanRow(data = {}) {
+      const tbody = document.getElementById('tbody-penugasan-mapel');
+      if (!tbody) return;
+
+      const rowId = 'prow_' + Math.random().toString(36).substring(2, 9);
+      const currentMapel = data.mapel || '';
+
+      // 1. Parsing Nilai Tingkat/Kelas Terpilih
+      let selTingkat = [];
+      if (Array.isArray(data.tingkat)) {
+        selTingkat = data.tingkat.map(s => String(s).trim().toUpperCase()).filter(Boolean);
+      } else if (typeof data.tingkat === 'string' && data.tingkat.trim()) {
+        selTingkat = data.tingkat.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+      }
+      selTingkat = selTingkat.filter(s => s !== 'SEMUA');
+      const isAllKelas = selTingkat.length === 0;
+
+      // 2. Parsing Nilai Jurusan Terpilih
+      let selJurusan = [];
+      if (Array.isArray(data.jurusan)) {
+        selJurusan = data.jurusan.map(s => String(s).trim().toUpperCase()).filter(Boolean);
+      } else if (typeof data.jurusan === 'string' && data.jurusan.trim()) {
+        selJurusan = data.jurusan.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+      }
+      selJurusan = selJurusan.filter(s => s !== 'SEMUA');
+      const isAllJurusan = selJurusan.length === 0;
+
+      // 3. Bangun Checkbox Tingkat & Rombel
+      const tingkats = [
+        { val: 'TINGKAT:X', label: 'Tingkat X (Semua Rombel Kelas 10)' },
+        { val: 'TINGKAT:XI', label: 'Tingkat XI (Semua Rombel Kelas 11)' },
+        { val: 'TINGKAT:XII', label: 'Tingkat XII (Semua Rombel Kelas 12)' }
+      ];
+      const allAvailableKelas = getAllAvailableKelasNames();
+
+      const tingkatItemsHtml = tingkats.map((t, idx) => {
+        const checked = selTingkat.includes(t.val) ? 'checked' : '';
+        return `
+          <div class="form-check mb-1">
+            <input class="form-check-input chk-kelas-item" type="checkbox" value="${escapeAttr(t.val)}" data-label="Tingkat ${t.val.split(':')[1]}" id="chk-k-${rowId}-${idx}" ${checked}>
+            <label class="form-check-label small fw-semibold text-dark" for="chk-k-${rowId}-${idx}">
+              ${escapeHtml(t.label)}
+            </label>
+          </div>
+        `;
+      }).join('');
+
+      const rombelItemsHtml = allAvailableKelas.map((k, idx) => {
+        const checked = selTingkat.includes(k.toUpperCase()) ? 'checked' : '';
+        return `
+          <div class="form-check mb-1">
+            <input class="form-check-input chk-kelas-item" type="checkbox" value="${escapeAttr(k)}" data-label="${escapeAttr(k)}" id="chk-kr-${rowId}-${idx}" ${checked}>
+            <label class="form-check-label small text-secondary" for="chk-kr-${rowId}-${idx}">
+              Rombel ${escapeHtml(k)}
+            </label>
+          </div>
+        `;
+      }).join('');
+
+      // 4. Bangun Checkbox Jurusan
+      const allAvailableJurusan = getAllAvailableJurusanNames();
+      const jurusanItemsHtml = allAvailableJurusan.map((j, idx) => {
+        const checked = selJurusan.includes(j.toUpperCase()) ? 'checked' : '';
+        return `
+          <div class="form-check mb-1">
+            <input class="form-check-input chk-jurusan-item" type="checkbox" value="${escapeAttr(j)}" data-label="${escapeAttr(j)}" id="chk-j-${rowId}-${idx}" ${checked}>
+            <label class="form-check-label small fw-semibold" for="chk-j-${rowId}-${idx}">
+              Jurusan ${escapeHtml(j)}
+            </label>
+          </div>
+        `;
+      }).join('');
+
+      const tr = document.createElement('tr');
+      tr.id = rowId;
+      tr.innerHTML = `
+        <td>
+          <input type="text" class="form-control form-control-sm penugasan-mapel-input" placeholder="Nama mapel (cth: Matematika, Koding)" value="${escapeAttr(currentMapel)}" oninput="updatePenugasanConflictWarning()" required>
+        </td>
+        <td>
+          <div class="dropdown penugasan-dropdown-kelas">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle w-100 text-start d-flex justify-content-between align-items-center" 
+                    type="button" 
+                    id="btn-k-${rowId}" 
+                    data-bs-toggle="dropdown" 
+                    data-bs-auto-close="outside" 
+                    data-bs-display="dynamic"
+                    aria-expanded="false">
+              <span class="dropdown-label text-truncate" style="max-width: 175px;">Semua Kelas (Umum)</span>
+            </button>
+            <div class="dropdown-menu p-2 shadow penugasan-menu-kelas" aria-labelledby="btn-k-${rowId}" style="max-height: 280px; overflow-y: auto; min-width: 250px; z-index: 1060;">
+              <div class="form-check border-bottom pb-1 mb-2">
+                <input class="form-check-input chk-kelas-all" type="checkbox" id="chk-kall-${rowId}" ${isAllKelas ? 'checked' : ''}>
+                <label class="form-check-label fw-bold text-success small" for="chk-kall-${rowId}">
+                  <i class="bi bi-check-all me-1"></i>Semua Kelas (Umum)
+                </label>
+              </div>
+              <div class="text-muted fw-bold mb-1" style="font-size: 0.68rem; text-transform: uppercase;">Per Tingkat Angkatan:</div>
+              ${tingkatItemsHtml}
+              ${rombelItemsHtml ? `
+                <div class="text-muted fw-bold mt-2 mb-1 pt-1 border-top" style="font-size: 0.68rem; text-transform: uppercase;">Rombel Spesifik:</div>
+                ${rombelItemsHtml}
+              ` : ''}
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="dropdown penugasan-dropdown-jurusan">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle w-100 text-start d-flex justify-content-between align-items-center" 
+                    type="button" 
+                    id="btn-j-${rowId}" 
+                    data-bs-toggle="dropdown" 
+                    data-bs-auto-close="outside" 
+                    data-bs-display="dynamic"
+                    aria-expanded="false">
+              <span class="dropdown-label text-truncate" style="max-width: 175px;">Semua Jurusan (Umum)</span>
+            </button>
+            <div class="dropdown-menu p-2 shadow penugasan-menu-jurusan" aria-labelledby="btn-j-${rowId}" style="max-height: 280px; overflow-y: auto; min-width: 220px; z-index: 1060;">
+              <div class="form-check border-bottom pb-1 mb-2">
+                <input class="form-check-input chk-jurusan-all" type="checkbox" id="chk-jall-${rowId}" ${isAllJurusan ? 'checked' : ''}>
+                <label class="form-check-label fw-bold text-primary small" for="chk-jall-${rowId}">
+                  <i class="bi bi-check-all me-1"></i>Semua Jurusan (Umum)
+                </label>
+              </div>
+              <div class="text-muted fw-bold mb-1" style="font-size: 0.68rem; text-transform: uppercase;">Pilih Jurusan:</div>
+              ${jurusanItemsHtml}
+            </div>
+          </div>
+        </td>
+        <td class="text-center">
+          <button type="button" class="btn btn-outline-danger btn-sm p-1" onclick="this.closest('tr').remove(); updatePenugasanConflictWarning();" title="Hapus baris mapel ini">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      `;
+
+      tbody.appendChild(tr);
+
+      // Event listeners kelas
+      const chkKelasAll = tr.querySelector('.chk-kelas-all');
+      const chkKelasItems = tr.querySelectorAll('.chk-kelas-item');
+      if (chkKelasAll) {
+        chkKelasAll.addEventListener('change', () => {
+          if (chkKelasAll.checked) {
+            chkKelasItems.forEach(c => { c.checked = false; });
+          }
+          updatePenugasanKelasLabel(tr);
+          updatePenugasanConflictWarning();
+        });
+      }
+      const parseKelasTokenInfo = (val) => {
+        const v = String(val || '').trim().toUpperCase();
+        if (v.startsWith('TINGKAT:')) return { isTingkat: true, grade: v.replace('TINGKAT:', '').trim() };
+        const tok = v.split(/[\s\-_]+/)[0] || '';
+        return { isTingkat: false, grade: ['X', 'XI', 'XII', '10', '11', '12'].includes(tok) ? tok : '' };
+      };
+
+      chkKelasItems.forEach(c => {
+        c.addEventListener('change', () => {
+          // Pengaman Centang Ganda: Jika mencentang TINGKAT:X, lepas rombel spesifik X; jika mencentang rombel spesifik X, lepas TINGKAT:X
+          if (c.checked) {
+            const cur = parseKelasTokenInfo(c.value);
+            if (cur.grade) {
+              chkKelasItems.forEach(other => {
+                if (other === c || !other.checked) return;
+                const oInfo = parseKelasTokenInfo(other.value);
+                if (oInfo.grade === cur.grade && oInfo.isTingkat !== cur.isTingkat) {
+                  other.checked = false;
+                }
+              });
+            }
+          }
+          const anyChecked = Array.from(chkKelasItems).some(x => x.checked);
+          if (chkKelasAll) chkKelasAll.checked = !anyChecked;
+          updatePenugasanKelasLabel(tr);
+          updatePenugasanConflictWarning();
+        });
+      });
+
+      // Event listeners jurusan
+      const chkJurusanAll = tr.querySelector('.chk-jurusan-all');
+      const chkJurusanItems = tr.querySelectorAll('.chk-jurusan-item');
+      if (chkJurusanAll) {
+        chkJurusanAll.addEventListener('change', () => {
+          if (chkJurusanAll.checked) {
+            chkJurusanItems.forEach(c => { c.checked = false; });
+          }
+          updatePenugasanJurusanLabel(tr);
+          updatePenugasanConflictWarning();
+        });
+      }
+      chkJurusanItems.forEach(c => {
+        c.addEventListener('change', () => {
+          const anyChecked = Array.from(chkJurusanItems).some(x => x.checked);
+          if (chkJurusanAll) chkJurusanAll.checked = !anyChecked;
+          updatePenugasanJurusanLabel(tr);
+          updatePenugasanConflictWarning();
+        });
+      });
+
+      updatePenugasanKelasLabel(tr);
+      updatePenugasanJurusanLabel(tr);
+    }
+
+    async function savePenugasanGuru() {
+      const guruId = document.getElementById('penugasan-guru-id').value;
+      const g = (allGuruList || []).find(item => String(item.id) === String(guruId));
+      if (!g) return;
+
+      const rows = document.querySelectorAll('#tbody-penugasan-mapel tr');
+      const penugasanList = [];
+      rows.forEach(tr => {
+        const mapel = (tr.querySelector('.penugasan-mapel-input')?.value || '').trim();
+        if (!mapel) return;
+
+        // Tingkat / Kelas (otomatis bersihkan TINGKAT:G jika rombel spesifik tingkat G juga tercentang)
+        const chkKelasAll = tr.querySelector('.chk-kelas-all');
+        let tingkat = '';
+        if (!chkKelasAll || !chkKelasAll.checked) {
+          let checkedKelas = Array.from(tr.querySelectorAll('.chk-kelas-item:checked')).map(c => c.value);
+          const specGrades = new Set(
+            checkedKelas
+              .filter(v => !String(v).toUpperCase().startsWith('TINGKAT:'))
+              .map(v => String(v).trim().toUpperCase().split(/[\s\-_]+/)[0])
+              .filter(g => ['X', 'XI', 'XII', '10', '11', '12'].includes(g))
+          );
+          checkedKelas = checkedKelas.filter(v => {
+            const up = String(v).trim().toUpperCase();
+            if (up.startsWith('TINGKAT:')) {
+              return !specGrades.has(up.replace('TINGKAT:', '').trim());
+            }
+            return true;
+          });
+          if (checkedKelas.length > 0) {
+            tingkat = checkedKelas.join(', ');
+          }
+        }
+
+        // Jurusan
+        const chkJurusanAll = tr.querySelector('.chk-jurusan-all');
+        let jurusan = '';
+        if (!chkJurusanAll || !chkJurusanAll.checked) {
+          const checkedJurusan = Array.from(tr.querySelectorAll('.chk-jurusan-item:checked')).map(c => c.value);
+          if (checkedJurusan.length > 0) {
+            jurusan = checkedJurusan.join(', ');
+          }
+        }
+
+        // Pengaman Otomatis Rombel -> Jurusan:
+        // Jika guru mencentang rombel spesifik (misal "X TKJ 1") dan tidak memilih "Semua Jurusan",
+        // otomatis sertakan jurusan rombel tersebut ("TKJ") agar siswa di rombel itu tidak terblokir filter jurusan!
+        if (tingkat && jurusan) {
+          const jurSet = new Set(jurusan.split(',').map(s => s.trim().toUpperCase()).filter(Boolean));
+          const knownJurNorms = new Set(Array.from(jurSet).map(normalizeJurAlias));
+          tingkat.split(',').map(s => s.trim().toUpperCase()).filter(Boolean).forEach(kTok => {
+            if (kTok.startsWith('TINGKAT:')) return;
+            const parts = kTok.split(/[\s\-_]+/);
+            if (parts.length >= 2 && ['X', 'XI', 'XII', '10', '11', '12'].includes(parts[0])) {
+              const rombelJur = parts[1];
+              const normRJ = normalizeJurAlias(rombelJur);
+              if (rombelJur && !knownJurNorms.has(normRJ)) {
+                jurSet.add(rombelJur);
+                knownJurNorms.add(normRJ);
+              }
+            }
+          });
+          jurusan = Array.from(jurSet).join(', ');
+        }
+
+        penugasanList.push({ mapel, tingkat, jurusan });
+      });
+
+      // Cek Validasi Tabrakan Mapel & Kelas dengan Guru Lain sebelum menyimpan (STRICT BLOCK)
+      const conflicts = detectMapelKelasConflicts(g.id, penugasanList, allGuruList, allPaketList);
+      if (conflicts.length > 0) {
+        const listHtml = conflicts.slice(0, 8).map(c =>
+          `<li class="mb-1 text-danger">Mata Pelajaran <strong>${escapeHtml(c.mapel)}</strong> pada kelas <span class="badge bg-danger text-white">${escapeHtml(c.overlapText)}</span> sudah diampu oleh <strong>${escapeHtml(c.otherGuruName)}</strong></li>`
+        ).join('');
+        const moreHtml = conflicts.length > 8 ? `<li class="text-muted">...dan ${conflicts.length - 8} kelas lainnya</li>` : '';
+        await Swal.fire({
+          icon: 'error',
+          title: 'Tidak Bisa Simpan Penugasan!',
+          html: `
+            <div class="text-start small">
+              <div class="alert alert-danger py-2 px-3 mb-3 border-danger shadow-sm">
+                <div class="fw-bold mb-1"><i class="bi bi-x-octagon-fill me-1"></i>Terdeteksi Tabrakan Kelas dengan Guru Lain:</div>
+                <ul class="mb-0 ps-3">${listHtml}${moreHtml}</ul>
+              </div>
+              <p class="text-muted mb-0">
+                <i class="bi bi-shield-lock-fill text-danger me-1"></i>
+                <strong>Aturan Sistem:</strong> Satu kelas/rombel tidak boleh diampu oleh lebih dari satu guru untuk mata pelajaran yang sama agar paket soal ujian siswa tidak tertukar atau tumpang tindih. Silakan hapus atau ubah centang kelas yang bentrok terlebih dahulu.
+              </p>
+            </div>
+          `,
+          confirmButtonText: '<i class="bi bi-pencil-square me-1"></i> Kembali & Ubah Pembagian Kelas',
+          confirmButtonColor: '#dc3545'
+        });
+        return; // DIBUAT TIDAK BISA SIMPAN!
+      }
+
+      const btn = document.getElementById('btn-save-penugasan-guru');
+      btn.disabled = true;
+
+      try {
+        const autoCreatePaket = document.getElementById('chk-auto-create-paket')?.checked;
+        let updatedPaketIds = Array.isArray(g.paket_ids) ? [...g.paket_ids] : [];
+        if (typeof g.paket_ids === 'string' && g.paket_ids.trim()) {
+          try { updatedPaketIds = JSON.parse(g.paket_ids) || []; } catch (e) {}
+        }
+        updatedPaketIds = Array.from(new Set(updatedPaketIds.map(String))).filter(pid => pid && allPaketMap.has(pid));
+
+        // Kumpulkan seluruh paket_ids yang sudah dimiliki oleh GURU LAIN agar paket soal tidak pernah bercampur/terpakai bersama
+        const otherGuruPaketIds = new Set();
+        (allGuruList || []).forEach(other => {
+          if (!other || String(other.id) === String(g.id)) return;
+          let pids = [];
+          if (Array.isArray(other.paket_ids)) pids = other.paket_ids;
+          else if (typeof other.paket_ids === 'string' && other.paket_ids.trim()) {
+            try { pids = JSON.parse(other.paket_ids) || []; } catch (e) {}
+          }
+          pids.forEach(pid => { if (pid) otherGuruPaketIds.add(String(pid)); });
+        });
+        // Lepaskan paket yang sebelumnya tidak sengaja terikat bersama guru lain
+        updatedPaketIds = updatedPaketIds.filter(pid => !otherGuruPaketIds.has(String(pid)));
+
+        if (autoCreatePaket) {
+          const sourcePakets = allPaketList || [];
+          const shortGuruName = String(g.nama_lengkap || g.username || '')
+            .replace(/^(bpk\.?|ibu\.?|drs\.?|dr\.?|ir\.?|hj\.?|h\.?)\s+/i, '')
+            .split(/[,\s]+/)[0]
+            .trim();
+
+          // Sertakan paket eksplisit di paket_ids MAUPUN paket yang terhubung otomatis (smart-matched) ke guru ini
+          const smartOwnerMap = typeof buildPubPaketOwnerMap === 'function' ? buildPubPaketOwnerMap() : new Map();
+          const myGuruDisplayName = g.nama_lengkap || g.username || '';
+          const myOwnPakets = sourcePakets.filter(p => {
+            const pidStr = String(p.id);
+            if (otherGuruPaketIds.has(pidStr)) return false;
+            if (updatedPaketIds.includes(pidStr)) return true;
+            return Boolean(myGuruDisplayName && smartOwnerMap.get(pidStr) === myGuruDisplayName);
+          });
+          const claimedPaketIds = new Set();
+
+          const buildTargetPaketName = (item) => {
+            let newName = item.mapel;
+            const kParts = (item.tingkat || '').split(',').map(s => s.trim()).filter(Boolean);
+            if (kParts.length === 1) {
+              const single = kParts[0];
+              newName += ` - ${single.toUpperCase().startsWith('TINGKAT:') ? `Tingkat ${single.split(':')[1]}` : single}`;
+            } else if (kParts.length > 1) {
+              const firstT = kParts[0].split(/[\s\-_]+/)[0].toUpperCase();
+              if (kParts.every(k => k.split(/[\s\-_]+/)[0].toUpperCase() === firstT) && ['X', 'XI', 'XII', '10', '11', '12'].includes(firstT)) {
+                newName += ` - Kelas ${firstT}`;
+              } else {
+                newName += ` (${kParts.length} Kelas)`;
+              }
+            }
+
+            const jParts = (item.jurusan || '').split(',').map(s => s.trim()).filter(Boolean);
+            if (jParts.length === 1) {
+              newName += ` (${jParts[0]})`;
+            } else if (jParts.length === 2) {
+              newName += ` (${jParts.join(', ')})`;
+            }
+
+            const duplicateOtherGuru = sourcePakets.some(p =>
+              !updatedPaketIds.includes(String(p.id)) &&
+              String(p.nama_paket || '').trim().toLowerCase() === newName.trim().toLowerCase()
+            );
+            if (duplicateOtherGuru && shortGuruName) {
+              newName += ` [${shortGuruName}]`;
+            }
+            return newName;
+          };
+
+          const extractGradesSet = (rawKelas) => {
+            const parsed = parseCleanKelasTokens(rawKelas);
+            const gSet = new Set(parsed.grades);
+            parsed.rombels.forEach(r => {
+              const gTok = r.split(/[\s\-_]+/)[0];
+              if (['X', 'XI', 'XII', '10', '11', '12'].includes(gTok)) gSet.add(gTok);
+            });
+            return gSet;
+          };
+
+          for (const item of penugasanList) {
+            const jVal = item.jurusan || '';
+            const newName = buildTargetPaketName(item);
+            const itemFam = normalizeMapelFamily(item.mapel);
+            const itemGrades = extractGradesSet(item.tingkat);
+
+            const availableOwn = myOwnPakets.filter(p => !claimedPaketIds.has(String(p.id)));
+
+            // Prioritas 1: Cocok persis
+            let matchedPaket = availableOwn.find(p => {
+              const pName = String(p.nama_paket || '').toLowerCase();
+              const mName = item.mapel.toLowerCase();
+              const pJ = String(p.jurusan || '').toUpperCase();
+              const pK = String(p.kelas || '').toUpperCase();
+              const matchM = pName.includes(mName) || normalizeMapelFamily(p.nama_paket.split(' - ')[0].split(' (')[0]) === itemFam;
+              const matchJ = (!jVal && (!pJ || pJ === 'SEMUA')) || (pJ === jVal.toUpperCase());
+              const matchK = (!item.tingkat && (!pK || pK === 'SEMUA')) || (pK === item.tingkat.toUpperCase());
+              return matchM && matchJ && matchK;
+            });
+
+            // Prioritas 2: Mapel sama & tingkat/kelas beririsan (utamakan yang sudah ada soal > 0)
+            if (!matchedPaket) {
+              const sameMapelAndGrade = availableOwn.filter(p => {
+                const pBase = String(p.nama_paket || '').split(' - ')[0].split(' (')[0].trim();
+                const pFam = normalizeMapelFamily(pBase);
+                const sameM = (pFam && pFam === itemFam) || String(p.nama_paket || '').toLowerCase().includes(item.mapel.toLowerCase());
+                if (!sameM) return false;
+                if (getOverlappingClasses(p.kelas, item.tingkat).length > 0) return true;
+                const pGrades = extractGradesSet(p.kelas);
+                for (const gTok of itemGrades) {
+                  if (pGrades.has(gTok)) return true;
+                }
+                return itemGrades.size === 0 && pGrades.size === 0;
+              });
+              sameMapelAndGrade.sort((a, b) =>
+                (Number(b.total_soal || b.soal_count || 0) - Number(a.total_soal || a.soal_count || 0))
+              );
+              matchedPaket = sameMapelAndGrade[0] || null;
+            }
+
+            // Prioritas 3: Mapel sama
+            if (!matchedPaket) {
+              const sameMapelOnly = availableOwn.filter(p => {
+                const pBase = String(p.nama_paket || '').split(' - ')[0].split(' (')[0].trim();
+                const pFam = normalizeMapelFamily(pBase);
+                return (pFam && pFam === itemFam) || String(p.nama_paket || '').toLowerCase().includes(item.mapel.toLowerCase());
+              });
+              sameMapelOnly.sort((a, b) =>
+                (Number(b.total_soal || b.soal_count || 0) - Number(a.total_soal || a.soal_count || 0))
+              );
+              matchedPaket = sameMapelOnly[0] || null;
+            }
+
+            if (matchedPaket) {
+              const pidStr = String(matchedPaket.id);
+              claimedPaketIds.add(pidStr);
+              if (!updatedPaketIds.includes(pidStr)) updatedPaketIds.push(pidStr);
+
+              const curK = String(matchedPaket.kelas || '').trim();
+              const curJ = String(matchedPaket.jurusan || '').trim();
+              const nextK = String(item.tingkat || '').trim();
+              const nextJ = String(jVal || '').trim();
+              const curName = String(matchedPaket.nama_paket || '').trim();
+
+              if (curK.toUpperCase() !== nextK.toUpperCase() || curJ.toUpperCase() !== nextJ.toUpperCase() || curName !== newName) {
+                await DB.savePaket(pidStr, {
+                  nama_paket: newName,
+                  jurusan: nextJ || null,
+                  kelas: nextK || null,
+                  jadwal_mulai: matchedPaket.jadwal_mulai || null,
+                  jadwal_selesai: matchedPaket.jadwal_selesai || null
+                });
+                matchedPaket.nama_paket = newName;
+                matchedPaket.jurusan = nextJ || null;
+                matchedPaket.kelas = nextK || null;
+              }
+            } else {
+              const created = await DB.savePaket('', {
+                nama_paket: newName,
+                jurusan: jVal || null,
+                kelas: item.tingkat || null,
+                jadwal_mulai: null,
+                jadwal_selesai: null
+              });
+
+              if (created && created.id) {
+                const cId = String(created.id);
+                claimedPaketIds.add(cId);
+                if (!updatedPaketIds.includes(cId)) {
+                  updatedPaketIds.push(cId);
+                }
+                sourcePakets.push(created);
+              }
+            }
+          }
+
+          // Bersihkan otomatis paket ganda / paket yatim milik guru ini di Bank Soal yang tidak terpakai & masih kosong (0 soal)
+          const unclaimedOwnPakets = myOwnPakets.filter(p => !claimedPaketIds.has(String(p.id)));
+          for (const oldPk of unclaimedOwnPakets) {
+            const oldId = String(oldPk.id);
+            let soalCount = Number(oldPk.total_soal !== undefined ? oldPk.total_soal : (oldPk.soal_count || 0)) || 0;
+            if (soalCount === 0 && oldPk.total_soal === undefined && typeof DB.getSoalByPaket === 'function') {
+              try {
+                const qList = await DB.getSoalByPaket(oldId);
+                soalCount = Array.isArray(qList) ? qList.length : 0;
+              } catch (e) {}
+            }
+            if (soalCount === 0) {
+              try {
+                await DB.deletePaket(oldId);
+                updatedPaketIds = updatedPaketIds.filter(id => id !== oldId);
+              } catch (e) {
+                console.warn('Gagal hapus paket yatim kosong:', oldId, e);
+              }
+            }
+          }
+        }
+
+        const uniqueMapels = Array.from(new Set(penugasanList.map(p => p.mapel).filter(Boolean)));
+        const uniqueJurusans = Array.from(new Set(penugasanList.flatMap(p => (p.jurusan || '').split(',').map(s => s.trim())).filter(Boolean)));
+        const uniqueTingkats = Array.from(new Set(penugasanList.flatMap(p => (p.tingkat || '').split(',').map(s => s.trim())).filter(Boolean)));
+
+        await DB.saveGuru(g.id, {
+          username: g.username,
+          nama_lengkap: g.nama_lengkap,
+          mapel_diampu: uniqueMapels.join(', '),
+          jurusan_diampu: uniqueJurusans.join(', '),
+          kelas_diampu: uniqueTingkats.join(', '),
+          paket_ids: Array.from(new Set(updatedPaketIds.map(String))).filter(pid => pid && allPaketMap.has(pid)),
+          penugasan_mapel: penugasanList
+        });
+
+        if (penugasanGuruModalInstance) {
+          penugasanGuruModalInstance.hide();
+        }
+
+        Swal.fire({
+          title: 'Berhasil Disimpan!',
+          text: `Mata pelajaran untuk guru "${g.nama_lengkap}" berhasil diperbarui.`,
+          icon: 'success',
+          confirmButtonColor: '#1e3c72'
+        });
+
+        await loadDataPublic();
+      } catch (err) {
+        console.error(err);
+        Swal.fire('Gagal Menyimpan', err.message || 'Terjadi kesalahan saat menyimpan penugasan.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // =============================================================
+    // HAPUS PAKET CEPAT & DETEKSI TABRAKAN MAPEL-KELAS ANTAR GURU
+    // =============================================================
+    async function quickDeleteGuruPaket(guruId, paketId, paketName) {
+      const g = (allGuruList || []).find(item => String(item.id) === String(guruId));
+      const pk = allPaketMap.get(String(paketId));
+      const soalCount = pk ? (Number(pk.total_soal !== undefined ? pk.total_soal : (pk.soal_count || 0)) || 0) : 0;
+
+      const warnExtra = soalCount > 0
+        ? `<div class="alert alert-danger py-2 px-3 small mt-2 mb-0"><i class="bi bi-exclamation-triangle-fill me-1"></i><strong>Perhatian:</strong> Paket ini sudah berisi <strong>${soalCount} butir soal</strong>! Semua soal di dalamnya akan ikut terhapus.</div>`
+        : `<div class="small text-muted mt-2">Paket soal ini akan dihapus permanen dan dilepas dari daftar guru <strong>${escapeHtml(g ? g.nama_lengkap : '')}</strong>.</div>`;
+
+      const res = await Swal.fire({
+        icon: 'warning',
+        title: 'Hapus Paket Soal?',
+        html: `Anda yakin ingin menghapus paket <strong>"${escapeHtml(paketName)}"</strong>?${warnExtra}`,
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '<i class="bi bi-trash me-1"></i> Ya, Hapus Paket',
+        cancelButtonText: 'Batal'
+      });
+
+      if (!res.isConfirmed) return;
+
+      try {
+        await DB.deletePaket(String(paketId));
+        if (g) {
+          let curIds = [];
+          if (Array.isArray(g.paket_ids)) curIds = g.paket_ids.map(String);
+          else if (typeof g.paket_ids === 'string' && g.paket_ids.trim()) {
+            try { curIds = (JSON.parse(g.paket_ids) || []).map(String); } catch (e) {}
+          }
+          const nextIds = curIds.filter(id => id !== String(paketId));
+          await DB.saveGuru(g.id, {
+            username: g.username,
+            nama_lengkap: g.nama_lengkap,
+            mapel_diampu: g.mapel_diampu || '',
+            jurusan_diampu: g.jurusan_diampu || '',
+            kelas_diampu: g.kelas_diampu || '',
+            paket_ids: nextIds,
+            penugasan_mapel: g.penugasan_mapel || []
+          });
+        }
+        Swal.fire({ icon: 'success', title: 'Paket Dihapus', text: `Paket "${paketName}" berhasil dihapus.`, timer: 1600, showConfirmButton: false });
+        await loadDataPublic();
+      } catch (err) {
+        Swal.fire('Gagal Menghapus', err.message || 'Terjadi kesalahan saat menghapus paket.', 'error');
+      }
+    }
+
+    // =============================================================
+    // PEMBERSIHAN OTOMATIS & SINKRONISASI PENUGASAN DENGAN BANK SOAL
+    // =============================================================
+    async function cleanupOrphanAndDuplicatePakets() {
+      Swal.fire({
+        title: 'Menganalisis Bank Soal & Penugasan Guru...',
+        html: 'Memeriksa paket yatim, paket duplikat kosong (0 soal), dan kesesuaian kelas/jurusan...',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const [freshGurus, freshPakets] = await Promise.all([
+          DB.getGuruList(),
+          DB.getPaketList()
+        ]);
+        allGuruList = Array.isArray(freshGurus) ? freshGurus : (allGuruList || []);
+        allPaketList = Array.isArray(freshPakets) ? freshPakets : (allPaketList || []);
+
+        const paketMap = new Map();
+        allPaketList.forEach(p => { if (p && p.id) paketMap.set(String(p.id), p); });
+
+        const completeJurusanFromKelas = (rawKelas, rawJurusan) => {
+          const tStr = String(rawKelas || '').trim();
+          const jStr = String(rawJurusan || '').trim();
+          if (!tStr || !jStr || jStr.toUpperCase() === 'SEMUA') return jStr;
+          const jurSet = new Set(jStr.split(',').map(s => s.trim().toUpperCase()).filter(Boolean));
+          const knownNorms = new Set(Array.from(jurSet).map(normalizeJurAlias));
+          tStr.split(',').map(s => s.trim().toUpperCase()).filter(Boolean).forEach(kTok => {
+            if (kTok.startsWith('TINGKAT:')) return;
+            const parts = kTok.split(/[\s\-_]+/);
+            if (parts.length >= 2 && ['X', 'XI', 'XII', '10', '11', '12'].includes(parts[0])) {
+              const rJur = parts[1];
+              const nRJ = normalizeJurAlias(rJur);
+              if (rJur && !knownNorms.has(nRJ)) {
+                jurSet.add(rJur);
+                knownNorms.add(nRJ);
+              }
+            }
+          });
+          return Array.from(jurSet).join(', ');
+        };
+
+        const extractGradesSet = (rawKelas) => {
+          const parsed = parseCleanKelasTokens(rawKelas);
+          const gSet = new Set(parsed.grades);
+          parsed.rombels.forEach(r => {
+            const gTok = r.split(/[\s\-_]+/)[0];
+            if (['X', 'XI', 'XII', '10', '11', '12'].includes(gTok)) gSet.add(gTok);
+          });
+          return gSet;
+        };
+
+        // 1. Kumpulkan seluruh paket yang terikat ke guru beserta rencana sinkronisasi per guru
+        const allOwnedPaketIds = new Set();
+        const duplicateEmptyPaketsToDelete = []; // { paket, guruName }
+        const paketsToUpdate = [];               // { paket, nextKelas, nextJurusan, guruName }
+        const gurusToUpdate = [];                // { guru, nextPaketIds, nextPenugasan }
+
+        for (const g of allGuruList) {
+          let pids = [];
+          if (Array.isArray(g.paket_ids)) pids = g.paket_ids.map(String).filter(Boolean);
+          else if (typeof g.paket_ids === 'string' && g.paket_ids.trim()) {
+            try { const dec = JSON.parse(g.paket_ids); if (Array.isArray(dec)) pids = dec.map(String).filter(Boolean); } catch (e) {}
+          }
+          pids = Array.from(new Set(pids)).filter(pid => paketMap.has(pid));
+
+          let pList = [];
+          if (Array.isArray(g.penugasan_mapel)) pList = g.penugasan_mapel;
+          else if (typeof g.penugasan_mapel === 'string' && g.penugasan_mapel.trim()) {
+            try { const dec = JSON.parse(g.penugasan_mapel); if (Array.isArray(dec)) pList = dec; } catch (e) {}
+          }
+
+          let penugasanChanged = false;
+          const cleanPenugasan = pList.map(item => {
+            const fixedJur = completeJurusanFromKelas(item.tingkat || '', item.jurusan || '');
+            if (fixedJur !== String(item.jurusan || '').trim()) penugasanChanged = true;
+            return { ...item, jurusan: fixedJur };
+          });
+
+          const myPakets = pids.map(pid => paketMap.get(pid)).filter(Boolean);
+
+          if (cleanPenugasan.length === 0) {
+            const keptIds = [];
+            for (const pk of myPakets) {
+              const sc = Number(pk.total_soal !== undefined ? pk.total_soal : (pk.soal_count || 0)) || 0;
+              if (sc > 0) {
+                keptIds.push(String(pk.id));
+                allOwnedPaketIds.add(String(pk.id));
+              } else {
+                duplicateEmptyPaketsToDelete.push({ paket: pk, guruName: g.nama_lengkap || g.username });
+              }
+            }
+            if (keptIds.length !== pids.length) {
+              gurusToUpdate.push({ guru: g, nextPaketIds: keptIds, nextPenugasan: cleanPenugasan });
+            } else {
+              keptIds.forEach(id => allOwnedPaketIds.add(id));
+            }
+            continue;
+          }
+
+          const claimedIds = new Set();
+
+          for (const item of cleanPenugasan) {
+            const itemFam = normalizeMapelFamily(item.mapel);
+            const itemGrades = extractGradesSet(item.tingkat);
+            const avail = myPakets.filter(p => !claimedIds.has(String(p.id)));
+
+            let candidates = avail.filter(p => {
+              const pBase = String(p.nama_paket || '').split(' - ')[0].split(' (')[0].trim();
+              const pFam = normalizeMapelFamily(pBase);
+              const sameM = (pFam && pFam === itemFam) || String(p.nama_paket || '').toLowerCase().includes(String(item.mapel || '').toLowerCase());
+              if (!sameM) return false;
+              if (getOverlappingClasses(p.kelas, item.tingkat).length > 0) return true;
+              const pGrades = extractGradesSet(p.kelas);
+              for (const gTok of itemGrades) {
+                if (pGrades.has(gTok)) return true;
+              }
+              return itemGrades.size === 0 && pGrades.size === 0;
+            });
+
+            if (candidates.length === 0) {
+              candidates = avail.filter(p => {
+                const pBase = String(p.nama_paket || '').split(' - ')[0].split(' (')[0].trim();
+                const pFam = normalizeMapelFamily(pBase);
+                return (pFam && pFam === itemFam) || String(p.nama_paket || '').toLowerCase().includes(String(item.mapel || '').toLowerCase());
+              });
+            }
+
+            // Jika di paket guru belum ada, cari dari seluruh paket di Bank Soal yang belum diklaim guru lain
+            if (candidates.length === 0) {
+              const unassignedGlobal = allPaketList.filter(p => p && p.id && !allOwnedPaketIds.has(String(p.id)) && !claimedIds.has(String(p.id)));
+              candidates = unassignedGlobal.filter(p => {
+                const pBase = String(p.nama_paket || '').split(' - ')[0].split(' (')[0].trim();
+                const pFam = normalizeMapelFamily(pBase);
+                const sameM = (pFam && pFam === itemFam) || String(p.nama_paket || '').toLowerCase().includes(String(item.mapel || '').toLowerCase());
+                if (!sameM) return false;
+                if (getOverlappingClasses(p.kelas, item.tingkat).length > 0) return true;
+                const pGrades = extractGradesSet(p.kelas);
+                for (const gTok of itemGrades) {
+                  if (pGrades.has(gTok)) return true;
+                }
+                return itemGrades.size === 0 && pGrades.size === 0;
+              });
+              if (candidates.length === 0) {
+                candidates = unassignedGlobal.filter(p => {
+                  const pBase = String(p.nama_paket || '').split(' - ')[0].split(' (')[0].trim();
+                  const pFam = normalizeMapelFamily(pBase);
+                  return (pFam && pFam === itemFam) || String(p.nama_paket || '').toLowerCase().includes(String(item.mapel || '').toLowerCase());
+                });
+              }
+            }
+
+            candidates.sort((a, b) => {
+              const scA = Number(a.total_soal !== undefined ? a.total_soal : (a.soal_count || 0)) || 0;
+              const scB = Number(b.total_soal !== undefined ? b.total_soal : (b.soal_count || 0)) || 0;
+              if ((scB > 0 ? 1 : 0) !== (scA > 0 ? 1 : 0)) return (scB > 0 ? 1 : 0) - (scA > 0 ? 1 : 0);
+              const exactK_A = String(a.kelas || '').trim().toUpperCase() === String(item.tingkat || '').trim().toUpperCase() ? 1 : 0;
+              const exactK_B = String(b.kelas || '').trim().toUpperCase() === String(item.tingkat || '').trim().toUpperCase() ? 1 : 0;
+              if (exactK_B !== exactK_A) return exactK_B - exactK_A;
+              return scB - scA;
+            });
+
+            const best = candidates[0] || null;
+            if (best) {
+              const bId = String(best.id);
+              claimedIds.add(bId);
+              allOwnedPaketIds.add(bId);
+
+              const curK = String(best.kelas || '').trim();
+              const curJ = String(best.jurusan || '').trim();
+              const nextK = String(item.tingkat || '').trim();
+              const nextJ = String(item.jurusan || '').trim();
+              if (curK.toUpperCase() !== nextK.toUpperCase() || curJ.toUpperCase() !== nextJ.toUpperCase()) {
+                paketsToUpdate.push({
+                  paket: best,
+                  nextKelas: nextK || null,
+                  nextJurusan: nextJ || null,
+                  guruName: g.nama_lengkap || g.username
+                });
+              }
+            }
+          }
+
+          const nextIds = Array.from(claimedIds);
+          for (const pk of myPakets) {
+            const pidStr = String(pk.id);
+            if (claimedIds.has(pidStr)) continue;
+            const sc = Number(pk.total_soal !== undefined ? pk.total_soal : (pk.soal_count || 0)) || 0;
+            if (sc > 0) {
+              nextIds.push(pidStr);
+              allOwnedPaketIds.add(pidStr);
+              const fixedJ = completeJurusanFromKelas(pk.kelas || '', pk.jurusan || '');
+              if (fixedJ.toUpperCase() !== String(pk.jurusan || '').trim().toUpperCase()) {
+                paketsToUpdate.push({
+                  paket: pk,
+                  nextKelas: pk.kelas || null,
+                  nextJurusan: fixedJ || null,
+                  guruName: g.nama_lengkap || g.username
+                });
+              }
+            } else {
+              duplicateEmptyPaketsToDelete.push({ paket: pk, guruName: g.nama_lengkap || g.username });
+            }
+          }
+
+          if (penugasanChanged || nextIds.length !== pids.length || !nextIds.every((v, i) => v === pids[i])) {
+            gurusToUpdate.push({ guru: g, nextPaketIds: nextIds, nextPenugasan: cleanPenugasan });
+          }
+        }
+
+        // 2. Paket yatim kosong
+        const orphanEmptyPaketsToDelete = [];
+        for (const pk of allPaketList) {
+          if (!pk || !pk.id) continue;
+          if (allOwnedPaketIds.has(String(pk.id))) continue;
+          if (duplicateEmptyPaketsToDelete.some(d => String(d.paket.id) === String(pk.id))) continue;
+          const sc = Number(pk.total_soal !== undefined ? pk.total_soal : (pk.soal_count || 0)) || 0;
+          if (sc === 0) {
+            orphanEmptyPaketsToDelete.push(pk);
+          }
+        }
+
+        const totalToDelete = orphanEmptyPaketsToDelete.length + duplicateEmptyPaketsToDelete.length;
+        if (totalToDelete === 0 && paketsToUpdate.length === 0 && gurusToUpdate.length === 0) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Bank Soal Sudah Bersih & Sinkron!',
+            text: 'Tidak ditemukan paket yatim kosong (0 soal), paket duplikat kosong, maupun selisih kelas/jurusan pada Bank Soal.',
+            confirmButtonColor: '#198754'
+          });
+          return;
+        }
+
+        const updatePreviewHtml = paketsToUpdate.length > 0
+          ? `<div class="mb-2"><strong class="text-primary"><i class="bi bi-arrow-repeat me-1"></i>${paketsToUpdate.length} Paket Disinkronkan Kelas/Jurusannya:</strong><ul class="mb-1 ps-3 small">${paketsToUpdate.slice(0, 6).map(u => `<li><strong>${escapeHtml(u.guruName)}</strong> — ${escapeHtml(u.paket.nama_paket)} &rarr; Kelas: <code>${escapeHtml(u.nextKelas || 'Semua')}</code> | Jur: <code>${escapeHtml(u.nextJurusan || 'Semua')}</code></li>`).join('')}${paketsToUpdate.length > 6 ? `<li class="text-muted">...dan ${paketsToUpdate.length - 6} paket lainnya</li>` : ''}</ul></div>`
+          : '';
+
+        const dupPreviewHtml = duplicateEmptyPaketsToDelete.length > 0
+          ? `<div class="mb-2"><strong class="text-danger"><i class="bi bi-files me-1"></i>${duplicateEmptyPaketsToDelete.length} Paket Ganda/Duplikat Guru yang Kosong (0 Soal) Dihapus:</strong><ul class="mb-1 ps-3 small">${duplicateEmptyPaketsToDelete.slice(0, 5).map(d => `<li><strong>${escapeHtml(d.guruName)}</strong> — ${escapeHtml(d.paket.nama_paket)} (0 Soal)</li>`).join('')}${duplicateEmptyPaketsToDelete.length > 5 ? `<li class="text-muted">...dan ${duplicateEmptyPaketsToDelete.length - 5} paket kosong lainnya</li>` : ''}</ul></div>`
+          : '';
+
+        const orphanPreviewHtml = orphanEmptyPaketsToDelete.length > 0
+          ? `<div class="mb-2"><strong class="text-danger"><i class="bi bi-trash me-1"></i>${orphanEmptyPaketsToDelete.length} Paket Yatim Tanpa Guru yang Kosong (0 Soal) Dihapus:</strong><ul class="mb-1 ps-3 small">${orphanEmptyPaketsToDelete.slice(0, 5).map(p => `<li>${escapeHtml(p.nama_paket)} (0 Soal)</li>`).join('')}${orphanEmptyPaketsToDelete.length > 5 ? `<li class="text-muted">...dan ${orphanEmptyPaketsToDelete.length - 5} paket yatim kosong lainnya</li>` : ''}</ul></div>`
+          : '';
+
+        const safeNoteHtml = `<div class="alert alert-success py-2 px-3 small mb-0 mt-2"><i class="bi bi-shield-check me-1"></i><strong>Jaminan Aman:</strong> Seluruh paket yang sudah berisi soal (<strong>&gt; 0 soal</strong>) <strong>TIDAK AKAN DIHAPUS</strong>.</div>`;
+
+        const confirmRes = await Swal.fire({
+          icon: 'question',
+          title: 'Bersihkan & Sinkronkan Bank Soal?',
+          html: `<div class="text-start small">${updatePreviewHtml}${dupPreviewHtml}${orphanPreviewHtml}${safeNoteHtml}</div>`,
+          showCancelButton: true,
+          confirmButtonText: '<i class="bi bi-magic me-1"></i> Ya, Bersihkan & Sinkronkan Sekarang',
+          cancelButtonText: 'Batal',
+          confirmButtonColor: '#198754',
+          cancelButtonColor: '#6c757d',
+          width: '620px'
+        });
+
+        if (!confirmRes.isConfirmed) return;
+
+        Swal.fire({
+          title: 'Memproses Pembersihan & Sinkronisasi...',
+          html: 'Mohon tunggu sebentar...',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        let updatedPaketCount = 0;
+        for (const u of paketsToUpdate) {
+          try {
+            await DB.savePaket(String(u.paket.id), {
+              nama_paket: u.paket.nama_paket,
+              jurusan: u.nextJurusan,
+              kelas: u.nextKelas,
+              jadwal_mulai: u.paket.jadwal_mulai || null,
+              jadwal_selesai: u.paket.jadwal_selesai || null
+            });
+            updatedPaketCount++;
+          } catch (e) {
+            console.warn('Gagal update paket saat sinkronisasi:', u.paket.id, e);
+          }
+        }
+
+        const allToDelete = [
+          ...duplicateEmptyPaketsToDelete.map(d => d.paket),
+          ...orphanEmptyPaketsToDelete
+        ];
+        let deletedCount = 0;
+        for (const pk of allToDelete) {
+          const pidStr = String(pk.id);
+          let sc = Number(pk.total_soal !== undefined ? pk.total_soal : (pk.soal_count || 0)) || 0;
+          if (sc === 0 && pk.total_soal === undefined && typeof DB.getSoalByPaket === 'function') {
+            try {
+              const qCheck = await DB.getSoalByPaket(pidStr);
+              sc = Array.isArray(qCheck) ? qCheck.length : 0;
+            } catch (e) {}
+          }
+          if (sc > 0) continue;
+          try {
+            await DB.deletePaket(pidStr);
+            deletedCount++;
+          } catch (e) {
+            console.warn('Gagal hapus paket kosong:', pidStr, e);
+          }
+        }
+
+        for (const gu of gurusToUpdate) {
+          const g = gu.guru;
+          const pList = gu.nextPenugasan;
+          const uniqueMapels = Array.from(new Set(pList.map(p => p.mapel).filter(Boolean)));
+          const uniqueJurusans = Array.from(new Set(pList.flatMap(p => (p.jurusan || '').split(',').map(s => s.trim())).filter(Boolean)));
+          const uniqueTingkats = Array.from(new Set(pList.flatMap(p => (p.tingkat || '').split(',').map(s => s.trim())).filter(Boolean)));
+          try {
+            await DB.saveGuru(g.id, {
+              username: g.username,
+              nama_lengkap: g.nama_lengkap,
+              mapel_diampu: uniqueMapels.length > 0 ? uniqueMapels.join(', ') : (g.mapel_diampu || ''),
+              jurusan_diampu: uniqueJurusans.length > 0 ? uniqueJurusans.join(', ') : (g.jurusan_diampu || ''),
+              kelas_diampu: uniqueTingkats.length > 0 ? uniqueTingkats.join(', ') : (g.kelas_diampu || ''),
+              paket_ids: gu.nextPaketIds,
+              penugasan_mapel: pList
+            });
+          } catch (e) {
+            console.warn('Gagal update paket_ids guru:', g.nama_lengkap, e);
+          }
+        }
+
+        await loadDataPublic();
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Pembersihan & Sinkronisasi Selesai!',
+          html: `
+            <div class="text-start small">
+              <ul class="mb-0 ps-3">
+                <li><strong>${updatedPaketCount} paket soal</strong> berhasil disinkronkan kelas & jurusannya sesuai penugasan guru.</li>
+                <li><strong>${deletedCount} paket yatim / duplikat kosong (0 soal)</strong> berhasil dihapus dari Bank Soal.</li>
+                <li><strong>${gurusToUpdate.length} akun guru</strong> berhasil dirapikan daftar paket terkaitnya.</li>
+              </ul>
+            </div>
+          `,
+          confirmButtonColor: '#198754'
+        });
+      } catch (err) {
+        console.error('Gagal cleanupOrphanAndDuplicatePakets:', err);
+        Swal.fire('Gagal Memproses', err.message || 'Terjadi kesalahan saat membersihkan Bank Soal.', 'error');
+      }
+    }
+
+    function normalizeMapelFamily(name) {
+      const s = String(name || '').toLowerCase().trim();
+      if (!s) return '';
+      if (s.includes('agama islam') || s.includes('agma islam') || /\bpai(bp)?\b/.test(s)) return 'pendidikan agama islam';
+      if (s.includes('kristen') && !s.includes('katolik') && !s.includes('katholik')) return 'agama kristen protestan';
+      if (s.includes('katolik') || s.includes('katholik')) return 'agama katolik';
+      if (s.includes('hindu')) return 'agama hindu';
+      if (s.includes('budha') || s.includes('buddha')) return 'agama buddha';
+      if (s.includes('konghucu') || s.includes('khonghucu')) return 'agama konghucu';
+      if (s.includes('indonesia') || s.includes('ainonesia')) return 'bahasa indonesia';
+      if (s.includes('inggris')) return 'bahasa inggris';
+      if (s.includes('matematika') || s === 'mtk') return 'matematika';
+      if (s.includes('jasmani') || s.includes('pjok') || s.includes('olahrga')) return 'pjok';
+      if (s.includes('kewirausahaan') || s.includes('kewirauusahaan') || s.includes('kreativ') || s.includes('kreatv') || s === 'pkk') return 'pkk / kewirausahaan';
+      if (s.includes('ipas') || s.includes('ilmu pengeahuan alam') || s.includes('ilmu pengetahuan alam')) return 'projek ipas';
+      if (s.includes('koding') || s.includes('coding') || s.includes('kka')) return 'koding / kka';
+      if (s.includes('informatika')) return 'informatika';
+      if (s.includes('sejarah')) return 'sejarah';
+      if (s.includes('pancasila') || s === 'pkn' || s === 'ppkn') return 'pendidikan pancasila';
+      if (s.includes('seni')) return 'seni budaya / musik';
+      if (s.includes('dasar-dasar kejuruan teknik jaringan') || s.includes('tjkt')) return 'ddk tjkt';
+      if (s.includes('kejuruan akuntansi')) return 'kejuruan akuntansi';
+      return s.replace(/\s+/g, ' ');
+    }
+
+    function normalizeJurAlias(raw) {
+      const s = String(raw || '').toLowerCase().trim();
+      if (!s || s === 'semua' || s === 'semua jurusan') return 'semua';
+      if (s === 'akl' || s === 'akuntansi' || s.startsWith('akuntansi ')) return 'akl';
+      if (s === 'tkj' || s === 'tjkt') return 'tkj';
+      if (s === 'tkro' || s === 'tkr') return 'tkro';
+      if (s === 'tbsm' || s === 'tsm') return 'tbsm';
+      return s;
+    }
+
+    function parseCleanKelasTokens(rawKelas) {
+      const raw = String(rawKelas || '').trim();
+      if (!raw || raw.toUpperCase() === 'SEMUA' || raw.toUpperCase() === 'SEMUA KELAS') {
+        return { isAll: true, rombels: [], grades: [] };
+      }
+      const parts = raw.split(',').map(s => s.trim().toUpperCase()).filter(s => s && s !== 'SEMUA');
+      const rombels = [];
+      const rawGrades = [];
+      const specGrades = new Set();
+      parts.forEach(p => {
+        if (p.startsWith('TINGKAT:')) {
+          rawGrades.push(p.replace('TINGKAT:', '').trim());
+        } else if (p.startsWith('TINGKAT ')) {
+          rawGrades.push(p.replace('TINGKAT ', '').trim());
+        } else if (['X', 'XI', 'XII', '10', '11', '12'].includes(p)) {
+          rawGrades.push(p);
+        } else {
+          rombels.push(p);
+          const g = p.split(/[\s\-_]+/)[0];
+          if (['X', 'XI', 'XII', '10', '11', '12'].includes(g)) specGrades.add(g);
+        }
+      });
+      const grades = rawGrades.filter(g => !specGrades.has(g));
+      return { isAll: (rombels.length === 0 && grades.length === 0), rombels, grades };
+    }
+
+    function getOverlappingClasses(kelasA, kelasB) {
+      const a = parseCleanKelasTokens(kelasA);
+      const b = parseCleanKelasTokens(kelasB);
+      if (a.isAll && b.isAll) return ['Semua Kelas'];
+      if (a.isAll) return [...b.rombels, ...b.grades.map(g => `Tingkat ${g}`)];
+      if (b.isAll) return [...a.rombels, ...a.grades.map(g => `Tingkat ${g}`)];
+
+      const overlaps = new Set();
+      a.rombels.forEach(r => {
+        const g = r.split(/[\s\-_]+/)[0];
+        if (b.rombels.includes(r) || b.grades.includes(g)) overlaps.add(r);
+      });
+      b.rombels.forEach(r => {
+        const g = r.split(/[\s\-_]+/)[0];
+        if (a.grades.includes(g)) overlaps.add(r);
+      });
+      a.grades.forEach(g => {
+        if (b.grades.includes(g)) overlaps.add(`Tingkat ${g}`);
+      });
+      return Array.from(overlaps);
+    }
+
+    function hasJurusanOverlap(jurA, jurB) {
+      const parseJ = (raw) => {
+        const parts = String(raw || '').split(',').map(normalizeJurAlias).filter(Boolean);
+        return parts.length === 0 || parts.includes('semua') ? null : new Set(parts);
+      };
+      const setA = parseJ(jurA);
+      const setB = parseJ(jurB);
+      if (!setA || !setB) return true;
+      for (const x of setA) {
+        if (setB.has(x)) return true;
+      }
+      return false;
+    }
+
+    function detectMapelKelasConflicts(currentGuruId, rowsToCheck, guruList, paketList) {
+      const conflicts = [];
+      const seenKey = new Set();
+      const pkMap = new Map();
+      (paketList || []).forEach(p => { if (p && p.id) pkMap.set(String(p.id), p); });
+
+      (rowsToCheck || []).forEach(item => {
+        const famA = normalizeMapelFamily(item.mapel);
+        if (!famA) return;
+
+        (guruList || []).forEach(other => {
+          if (!other || String(other.id) === String(currentGuruId)) return;
+          const otherName = other.nama_lengkap || other.username || 'Guru Lain';
+
+          const otherEntries = [];
+          let pList = [];
+          if (Array.isArray(other.penugasan_mapel)) pList = other.penugasan_mapel;
+          else if (typeof other.penugasan_mapel === 'string' && other.penugasan_mapel.trim()) {
+            try { const dec = JSON.parse(other.penugasan_mapel); if (Array.isArray(dec)) pList = dec; } catch (e) {}
+          }
+          pList.forEach(pe => {
+            if (pe && pe.mapel) otherEntries.push({ mapel: pe.mapel, kelas: pe.tingkat || '', jurusan: pe.jurusan || '' });
+          });
+
+          let pids = [];
+          if (Array.isArray(other.paket_ids)) pids = other.paket_ids;
+          else if (typeof other.paket_ids === 'string' && other.paket_ids.trim()) {
+            try { const dec = JSON.parse(other.paket_ids); if (Array.isArray(dec)) pids = dec; } catch (e) {}
+          }
+          pids.forEach(pid => {
+            const pk = pkMap.get(String(pid));
+            if (pk && pk.nama_paket) {
+              const baseMapel = pk.nama_paket.split(' - ')[0].split(' (')[0].trim();
+              otherEntries.push({ mapel: baseMapel, kelas: pk.kelas || '', jurusan: pk.jurusan || '' });
+            }
+          });
+
+          otherEntries.forEach(oe => {
+            const famB = normalizeMapelFamily(oe.mapel);
+            if (!famB) return;
+            const sameMapel = (famA === famB) || (famA.length >= 6 && famB.length >= 6 && (famA.includes(famB) || famB.includes(famA)));
+            if (!sameMapel) return;
+            if (!hasJurusanOverlap(item.jurusan, oe.jurusan)) return;
+
+            const ov = getOverlappingClasses(item.tingkat, oe.kelas);
+            if (ov.length > 0) {
+              const overlapText = ov.join(', ');
+              const dedup = `${famA}|${other.id}|${overlapText}`;
+              if (!seenKey.has(dedup)) {
+                seenKey.add(dedup);
+                conflicts.push({
+                  mapel: item.mapel,
+                  overlapText,
+                  otherGuruName: otherName,
+                  otherMapel: oe.mapel
+                });
+              }
+            }
+          });
+        });
+      });
+
+      return conflicts;
+    }
+
+    function collectCurrentPenugasanRows() {
+      const rows = document.querySelectorAll('#tbody-penugasan-mapel tr');
+      const list = [];
+      rows.forEach(tr => {
+        const mapel = (tr.querySelector('.penugasan-mapel-input')?.value || '').trim();
+        if (!mapel) return;
+        const chkKelasAll = tr.querySelector('.chk-kelas-all');
+        let tingkat = '';
+        if (!chkKelasAll || !chkKelasAll.checked) {
+          tingkat = Array.from(tr.querySelectorAll('.chk-kelas-item:checked')).map(c => c.value).join(', ');
+        }
+        const chkJurusanAll = tr.querySelector('.chk-jurusan-all');
+        let jurusan = '';
+        if (!chkJurusanAll || !chkJurusanAll.checked) {
+          jurusan = Array.from(tr.querySelectorAll('.chk-jurusan-item:checked')).map(c => c.value).join(', ');
+        }
+        list.push({ mapel, tingkat, jurusan });
+      });
+      return list;
+    }
+
+    function updatePenugasanConflictWarning() {
+      const box = document.getElementById('penugasan-conflict-warning');
+      const btnSave = document.getElementById('btn-save-penugasan-guru');
+      if (!box) return;
+      const guruId = document.getElementById('penugasan-guru-id')?.value || '';
+      const rows = collectCurrentPenugasanRows();
+      const conflicts = detectMapelKelasConflicts(guruId, rows, allGuruList, allPaketList);
+
+      if (conflicts.length === 0) {
+        box.classList.add('d-none');
+        box.innerHTML = '';
+        if (btnSave) {
+          btnSave.disabled = false;
+          btnSave.classList.remove('btn-secondary');
+          btnSave.classList.add('btn-primary');
+          btnSave.title = '';
+        }
+        return;
+      }
+
+      const itemsHtml = conflicts.slice(0, 6).map(c =>
+        `<li>Mata Pelajaran <strong>${escapeHtml(c.mapel)}</strong> pada kelas <span class="badge bg-danger text-white">${escapeHtml(c.overlapText)}</span> sudah diampu oleh <strong>${escapeHtml(c.otherGuruName)}</strong></li>`
+      ).join('');
+      const moreHtml = conflicts.length > 6 ? `<li class="text-muted">...dan ${conflicts.length - 6} kelas lainnya.</li>` : '';
+
+      box.innerHTML = `
+        <div class="alert alert-danger border-danger shadow-sm d-flex align-items-start gap-2 mb-0">
+          <i class="bi bi-x-octagon-fill text-danger fs-5 flex-shrink-0 mt-1"></i>
+          <div>
+            <div class="fw-bold text-danger mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>Ditolak: Ada Tabrakan Kelas dengan Guru Lain!</div>
+            <ul class="mb-2 ps-3 small text-dark">${itemsHtml}${moreHtml}</ul>
+            <div class="small text-danger fw-semibold"><i class="bi bi-lock-fill me-1"></i>Tombol simpan dinonaktifkan sampai centang kelas yang bentrok diubah/dihapus.</div>
+          </div>
+        </div>
+      `;
+      box.classList.remove('d-none');
+
+      if (btnSave) {
+        btnSave.disabled = true;
+        btnSave.classList.remove('btn-primary');
+        btnSave.classList.add('btn-secondary');
+        btnSave.title = 'Tidak bisa simpan: terdeteksi tabrakan kelas dengan guru lain';
+      }
+    }
+
+    // Mendeteksi seluruh tabrakan penugasan kelas yang sudah terlanjur terjadi di database
+    function findAllGuruAssignmentConflicts(guruList, paketList) {
+      const conflictsByGuruId = new Map();
+      const allCollisions = [];
+      const seenPairKeys = new Set();
+      const pkMap = new Map();
+      (paketList || []).forEach(p => { if (p && p.id) pkMap.set(String(p.id), p); });
+
+      const guruEntries = [];
+      (guruList || []).forEach(g => {
+        if (!g || !g.id) return;
+        const entries = [];
+        let pList = [];
+        if (Array.isArray(g.penugasan_mapel)) pList = g.penugasan_mapel;
+        else if (typeof g.penugasan_mapel === 'string' && g.penugasan_mapel.trim()) {
+          try { const dec = JSON.parse(g.penugasan_mapel); if (Array.isArray(dec)) pList = dec; } catch (e) {}
+        }
+        pList.forEach(pe => {
+          if (pe && pe.mapel) entries.push({ mapel: pe.mapel, kelas: pe.tingkat || '', jurusan: pe.jurusan || '' });
+        });
+
+        let pids = [];
+        if (Array.isArray(g.paket_ids)) pids = g.paket_ids;
+        else if (typeof g.paket_ids === 'string' && g.paket_ids.trim()) {
+          try { const dec = JSON.parse(g.paket_ids); if (Array.isArray(dec)) pids = dec; } catch (e) {}
+        }
+        pids.forEach(pid => {
+          const pk = pkMap.get(String(pid));
+          if (pk && pk.nama_paket) {
+            const baseMapel = pk.nama_paket.split(' - ')[0].split(' (')[0].trim();
+            entries.push({ mapel: baseMapel, kelas: pk.kelas || '', jurusan: pk.jurusan || '' });
+          }
+        });
+
+        guruEntries.push({ guru: g, id: String(g.id), name: g.nama_lengkap || g.username || 'Guru', entries });
+      });
+
+      for (let i = 0; i < guruEntries.length; i++) {
+        const gA = guruEntries[i];
+        for (let j = i + 1; j < guruEntries.length; j++) {
+          const gB = guruEntries[j];
+
+          for (const entA of gA.entries) {
+            const famA = normalizeMapelFamily(entA.mapel);
+            if (!famA) continue;
+
+            for (const entB of gB.entries) {
+              const famB = normalizeMapelFamily(entB.mapel);
+              if (!famB) continue;
+
+              const sameMapel = (famA === famB) || (famA.length >= 6 && famB.length >= 6 && (famA.includes(famB) || famB.includes(famA)));
+              if (!sameMapel) continue;
+              if (!hasJurusanOverlap(entA.jurusan, entB.jurusan)) continue;
+
+              const ov = getOverlappingClasses(entA.kelas, entB.kelas);
+              if (ov.length > 0) {
+                const overlapText = ov.join(', ');
+                const pairKey = `${famA}|${[gA.id, gB.id].sort().join('-')}|${overlapText}`;
+                if (!seenPairKeys.has(pairKey)) {
+                  seenPairKeys.add(pairKey);
+                  const collisionObj = {
+                    mapel: entA.mapel,
+                    overlapText,
+                    guruAName: gA.name,
+                    guruBName: gB.name
+                  };
+                  allCollisions.push(collisionObj);
+
+                  if (!conflictsByGuruId.has(gA.id)) conflictsByGuruId.set(gA.id, []);
+                  conflictsByGuruId.get(gA.id).push({ mapel: entA.mapel, overlapText, otherGuruName: gB.name });
+
+                  if (!conflictsByGuruId.has(gB.id)) conflictsByGuruId.set(gB.id, []);
+                  conflictsByGuruId.get(gB.id).push({ mapel: entB.mapel, overlapText, otherGuruName: gA.name });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return { conflictsByGuruId, allCollisions };
+    }
+
+    function renderConflictSummaryBanner(containerId, allCollisions) {
+      const banner = document.getElementById(containerId);
+      if (!banner) return;
+      if (!allCollisions || allCollisions.length === 0) {
+        banner.classList.add('d-none');
+        banner.innerHTML = '';
+        return;
+      }
+
+      const listHtml = allCollisions.map((c, i) => `
+        <tr>
+          <td class="text-danger fw-bold text-nowrap" style="width: 35px;">#${i + 1}</td>
+          <td>
+            <strong class="text-dark">${escapeHtml(c.mapel)}</strong>
+            <span class="badge bg-danger text-white ms-1">${escapeHtml(c.overlapText)}</span>
+          </td>
+          <td class="text-dark">
+            <span class="badge bg-warning-subtle text-dark border me-1">${escapeHtml(c.guruAName)}</span>
+            <span class="text-danger fw-bold">&harr;</span>
+            <span class="badge bg-warning-subtle text-dark border ms-1">${escapeHtml(c.guruBName)}</span>
+          </td>
+        </tr>
+      `).join('');
+
+      banner.innerHTML = `
+        <div class="alert alert-danger border-danger shadow-sm rounded-3 p-3 mb-0">
+          <div class="d-flex align-items-start gap-3">
+            <i class="bi bi-exclamation-triangle-fill fs-3 text-danger flex-shrink-0 mt-1"></i>
+            <div class="w-100">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+                <h6 class="fw-bold text-danger mb-0">
+                  <i class="bi bi-shield-exclamation me-1"></i>Peringatan: Terdeteksi ${allCollisions.length} Tabrakan Pembagian Kelas!
+                </h6>
+                <span class="badge bg-danger text-white">Perlu Tindakan</span>
+              </div>
+              <p class="small text-dark mb-2">Terdapat guru dengan mata pelajaran yang sama mengampu rombel/kelas yang sama. Harap segera sesuaikan penugasan mapel agar paket soal dan nilai ujian siswa tidak tertukar:</p>
+              <div class="table-responsive bg-white rounded border border-danger-subtle p-2">
+                <table class="table table-sm table-hover mb-0 small">
+                  <thead class="text-muted border-bottom">
+                    <tr>
+                      <th>No</th>
+                      <th>Mata Pelajaran & Kelas Bentrok</th>
+                      <th>Guru yang Berselisih</th>
+                    </tr>
+                  </thead>
+                  <tbody>${listHtml}</tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      banner.classList.remove('d-none');
+    }
+
+    // =============================================================
+    // HELPER FUNCTIONS (KELAS, JURUSAN, FORMATTER)
+    // =============================================================
+    function getAllAvailableJurusanNames() {
+      const set = new Set();
+      const addSplit = (raw) => {
+        String(raw || '').split(',').map(s => s.trim().toUpperCase()).forEach(n => {
+          if (n && n !== 'SEMUA') set.add(n);
+        });
+      };
+
+      const hasMaster = (allJurusanList && allJurusanList.length > 0) ||
+        (masterCatalog && Array.isArray(masterCatalog.jurusan) && masterCatalog.jurusan.length > 0) ||
+        (pesertaCatalog && Array.isArray(pesertaCatalog.jurusan) && pesertaCatalog.jurusan.length > 0);
+
+      (allJurusanList || []).forEach(j => addSplit(j.nama_jurusan || j.nama));
+      (masterCatalog?.jurusan || []).forEach(j => addSplit(j));
+      (pesertaCatalog?.jurusan || []).forEach(j => addSplit(j));
+      (allGuruList || []).forEach(g => addSplit(g.jurusan_diampu));
+      (allPaketList || []).forEach(pk => addSplit(pk.jurusan));
+
+      if (!hasMaster || set.size === 0) {
+        ['TKJ', 'AKL', 'TBSM', 'TKRO', 'ATP'].forEach(d => set.add(d));
+      }
+      return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    }
+
+    function getAllAvailableKelasNames() {
+      const set = new Set();
+      const addSplit = (raw) => {
+        String(raw || '').split(',').map(s => s.trim().toUpperCase()).forEach(n => {
+          if (n && n !== 'SEMUA' && !n.startsWith('TINGKAT:')) set.add(n);
+        });
+      };
+
+      const hasMaster = (allKelasList && allKelasList.length > 0) ||
+        (masterCatalog && Array.isArray(masterCatalog.kelas) && masterCatalog.kelas.length > 0) ||
+        (pesertaCatalog && Array.isArray(pesertaCatalog.kelas) && pesertaCatalog.kelas.length > 0);
+
+      (allKelasList || []).forEach(k => addSplit(k.nama_kelas || k.nama));
+      (masterCatalog?.kelas || []).forEach(k => addSplit(k));
+      (pesertaCatalog?.kelas || []).forEach(k => addSplit(k));
+      (allGuruList || []).forEach(g => addSplit(g.kelas_diampu));
+      (allPaketList || []).forEach(pk => addSplit(pk.kelas));
+
+      if (!hasMaster || set.size === 0) {
+        [
+          'X AKL 1', 'X AKL 2', 'X ATP 1', 'X ATP 2', 'X TBSM 1', 'X TBSM 2', 'X TKJ 1', 'X TKJ 2', 'X TKRO 1', 'X TKRO 2',
+          'XI AKL 1', 'XI AKL 2', 'XI ATP 1', 'XI ATP 2', 'XI TBSM 1', 'XI TBSM 2', 'XI TKJ 1', 'XI TKJ 2', 'XI TKRO 1', 'XI TKRO 2',
+          'XII AKL 1', 'XII AKL 2', 'XII ATP 1', 'XII ATP 2', 'XII TBSM 1', 'XII TBSM 2', 'XII TKJ 1', 'XII TKJ 2', 'XII TKRO 1', 'XII TKRO 2'
+        ].forEach(c => set.add(c));
+      }
+      return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    }
+
+    function getCleanPaketName(namaPaket, rawKelas, rawJurusan) {
+      if (!namaPaket || typeof namaPaket !== 'string') return namaPaket || 'Paket Soal';
+      let name = namaPaket.trim();
+
+      if (name.includes(',') && name.length > 25 && name.includes(' - ')) {
+        const dashIdx = name.indexOf(' - ');
+        const mapelPart = name.substring(0, dashIdx).trim();
+
+        const kList = String(rawKelas || '').split(',').map(s => s.trim()).filter(Boolean);
+        let kStr = '';
+        if (kList.length === 1) {
+          kStr = kList[0].toUpperCase().startsWith('TINGKAT:') ? `Tingkat ${kList[0].split(':')[1]}` : kList[0];
+        } else if (kList.length > 1) {
+          const firstT = kList[0].split(/[\s\-_]+/)[0].toUpperCase();
+          if (kList.every(k => k.split(/[\s\-_]+/)[0].toUpperCase() === firstT) && ['X', 'XI', 'XII', '10', '11', '12'].includes(firstT)) {
+            kStr = `Kelas ${firstT}`;
+          } else {
+            kStr = `${kList.length} Kelas`;
+          }
+        }
+        return kStr ? `${mapelPart} - ${kStr}` : mapelPart;
+      }
+
+      return name;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeAttr(text) {
+      return escapeHtml(text);
+    }
+
+    // =============================================================
+    // MONITORING KESIAPAN GURU & CAKUPAN MAPEL PER KELAS (PUBLIK)
+    // =============================================================
+    let pubActiveMainTab = 'daftar';
+    let pubSelectedTingkat = 'X';
+    let pubKesiapanSnapshot = null;
+
+    const PUB_CUSTOM_TARGETS_KEY = 'CBT_KESIAPAN_CUSTOM_MAPEL_TARGETS_V1';
+
+    const PUB_COMMON_MAPEL_FAMS = new Set([
+      'pendidikan agama islam',
+      'pendidikan pancasila',
+      'bahasa indonesia',
+      'matematika',
+      'bahasa inggris',
+      'sejarah',
+      'pjok',
+      'seni budaya / musik',
+      'projek ipas',
+      'informatika',
+      'pkk / kewirausahaan',
+      'koding / kka'
+    ]);
+
+    const PUB_OPTIONAL_RELIGION_FAMS = new Set([
+      'agama kristen protestan',
+      'agama katolik',
+      'agama hindu',
+      'agama buddha',
+      'agama konghucu'
+    ]);
+
+    const PUB_MAPEL_DISPLAY_LABELS = {
+      'pendidikan agama islam': 'Pendidikan Agama Islam',
+      'agama kristen protestan': 'Agama Kristen',
+      'agama katolik': 'Agama Katolik',
+      'agama hindu': 'Agama Hindu',
+      'agama buddha': 'Agama Buddha',
+      'agama konghucu': 'Agama Konghucu',
+      'pendidikan pancasila': 'Pendidikan Pancasila',
+      'bahasa indonesia': 'Bahasa Indonesia',
+      'matematika': 'Matematika',
+      'bahasa inggris': 'Bahasa Inggris',
+      'sejarah': 'Sejarah',
+      'pjok': 'PJOK',
+      'seni budaya / musik': 'Seni Budaya / Musik',
+      'projek ipas': 'Projek IPAS',
+      'informatika': 'Informatika',
+      'pkk / kewirausahaan': 'PKK / Kewirausahaan',
+      'koding / kka': 'Koding / KKA',
+      'ddk tjkt': 'DDK TJKT',
+      'kejuruan akuntansi': 'Kejuruan Akuntansi'
+    };
+
+    function checkKelasMatchPublic(pKelas, studentKelas) {
+      if (!pKelas || pKelas === '' || pKelas.toLowerCase() === 'semua') {
+        return { match: true, specificity: 0 };
+      }
+      if (!studentKelas) return { match: false, specificity: 0 };
+
+      const s = studentKelas.toLowerCase().trim();
+      const parts = pKelas.toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
+      if (parts.includes(s)) return { match: true, specificity: 3 };
+
+      const specificGrades = new Set();
+      for (const part of parts) {
+        if (part.startsWith('tingkat:') || part.startsWith('tingkat ')) continue;
+        if (['x', 'xi', 'xii', '10', '11', '12'].includes(part)) continue;
+        const pTokens = part.split(/[\s\-_]+/);
+        let g = pTokens[0] || '';
+        if (g === 'kelas' && pTokens.length > 1) g = pTokens[1];
+        if (['x', 'xi', 'xii', '10', '11', '12'].includes(g)) specificGrades.add(g);
+      }
+
+      const sTokens = s.split(/[\s\-_]+/);
+      let sTingkat = sTokens[0] || '';
+      if (sTingkat === 'kelas' && sTokens.length > 1) sTingkat = sTokens[1];
+
+      for (const part of parts) {
+        let targetTingkat = '';
+        if (part.startsWith('tingkat:')) targetTingkat = part.replace('tingkat:', '').trim();
+        else if (part.startsWith('tingkat ')) targetTingkat = part.replace('tingkat ', '').trim();
+        else if (['x', 'xi', 'xii', '10', '11', '12'].includes(part)) targetTingkat = part;
+
+        if (targetTingkat && specificGrades.has(targetTingkat)) continue;
+        if (targetTingkat && sTingkat === targetTingkat) {
+          return { match: true, specificity: 2 };
+        }
+      }
+      return { match: false, specificity: 0 };
+    }
+
+    function getPubMapelDisplayLabel(fam, fallbackRaw = '') {
+      if (PUB_MAPEL_DISPLAY_LABELS[fam]) return PUB_MAPEL_DISPLAY_LABELS[fam];
+      const src = String(fallbackRaw || fam || '').trim();
+      if (!src) return '-';
+      return src.replace(/\s+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function getPubCustomTargetsMap() {
+      try {
+        const raw = localStorage.getItem(PUB_CUSTOM_TARGETS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return { X: [], XI: [], XII: [] };
+    }
+
+    function savePubCustomTargetsMap(mapObj) {
+      try { localStorage.setItem(PUB_CUSTOM_TARGETS_KEY, JSON.stringify(mapObj)); } catch (e) {}
+    }
+
+    function getPubCustomTargets(tingkat) {
+      const all = getPubCustomTargetsMap();
+      return Array.isArray(all[tingkat]) ? all[tingkat] : [];
+    }
+
+    function addPublicCustomTargetMapel() {
+      const input = document.getElementById('pub-input-target-mapel');
+      if (!input) return;
+      const rawVal = input.value.trim();
+      if (!rawVal) return;
+      const fam = normalizeMapelFamily(rawVal);
+      if (!fam) return;
+
+      const all = getPubCustomTargetsMap();
+      if (!Array.isArray(all[pubSelectedTingkat])) all[pubSelectedTingkat] = [];
+      if (!all[pubSelectedTingkat].some(item => normalizeMapelFamily(item) === fam)) {
+        all[pubSelectedTingkat].push(rawVal);
+        savePubCustomTargetsMap(all);
+      }
+      input.value = '';
+      recomputeAndRenderPublicKesiapan();
+    }
+
+    function removePublicCustomTargetMapel(tingkat, idx) {
+      const all = getPubCustomTargetsMap();
+      if (Array.isArray(all[tingkat])) {
+        all[tingkat].splice(idx, 1);
+        savePubCustomTargetsMap(all);
+      }
+      recomputeAndRenderPublicKesiapan();
+    }
+
+    function normalizePubTingkat(raw) {
+      const s = String(raw || '').toUpperCase().trim();
+      if (s === '10' || s === 'X') return 'X';
+      if (s === '11' || s === 'XI') return 'XI';
+      if (s === '12' || s === 'XII') return 'XII';
+      return '';
+    }
+
+    function extractPubJurHint(rawMapel) {
+      const s = String(rawMapel || '').toLowerCase();
+      const found = new Set();
+      if (/\b(tkj|tjkt)\b/.test(s) || s.includes('jaringan komputer') || s.includes('pengalamatan jaringan')) found.add('tkj');
+      if (/\b(akl)\b/.test(s) || s.includes('akuntansi')) found.add('akl');
+      if (/\b(tbsm|tsm)\b/.test(s) || s.includes('sepeda motor')) found.add('tbsm');
+      if (/\b(tkro|tkr)\b/.test(s) || s.includes('kendaraan ringan') || s.includes('otomotif')) found.add('tkro');
+      if (/\b(atp)\b/.test(s) || s.includes('agribisnis')) found.add('atp');
+      return found;
+    }
+
+    function isPubVocationalMapel(rawMapel, fam) {
+      if (PUB_COMMON_MAPEL_FAMS.has(fam)) return false;
+      const s = String(rawMapel || fam || '').toLowerCase();
+      if (extractPubJurHint(s).size > 0) return true;
+      return s.includes('kejuruan') || s.includes('dasar-dasar') || s.includes('dasar dasar') || s.includes('pilihan') || s.includes('produktif');
+    }
+
+    function getPubPaketSoalCount(pk) {
+      if (!pk) return 0;
+      return Number(pk.total_soal !== undefined ? pk.total_soal : (pk.soal_count || 0)) || 0;
+    }
+
+    function parsePubGuruPenugasan(g) {
+      if (!g) return [];
+      if (Array.isArray(g.penugasan_mapel)) return g.penugasan_mapel.filter(x => x && String(x.mapel || '').trim());
+      if (typeof g.penugasan_mapel === 'string' && g.penugasan_mapel.trim()) {
+        try {
+          const dec = JSON.parse(g.penugasan_mapel);
+          if (Array.isArray(dec)) return dec.filter(x => x && String(x.mapel || '').trim());
+        } catch (e) {}
+      }
+      return [];
+    }
+
+    async function hydratePublicPaketSoalCounts(force = false) {
+      if (!Array.isArray(allPaketList) || allPaketList.length === 0) return;
+      const alreadyHasCounts = allPaketList.every(p => typeof p.total_soal === 'number' && !isNaN(p.total_soal));
+      if (alreadyHasCounts && !force) return;
+
+      const counts = new Map();
+      let success = false;
+
+      if (typeof DB !== 'undefined' && typeof DB.isLocal === 'function' && DB.isLocal()) {
+        try {
+          const soalAll = await DB.getSoalList();
+          (soalAll || []).forEach(s => {
+            if (s && s.paket_soal_id) {
+              const pid = String(s.paket_soal_id);
+              counts.set(pid, (counts.get(pid) || 0) + 1);
+            }
+          });
+          success = true;
+        } catch (e) {}
+      } else if (window.CBT_CONFIG && window.CBT_CONFIG.backend === 'supabase' && window.supabaseClient) {
+        try {
+          const PAGE_SIZE = 1000;
+          const MAX_PAGES = 30;
+          let page = 0;
+          let totalFetched = 0;
+          while (page < MAX_PAGES) {
+            const from = page * PAGE_SIZE;
+            const to = from + PAGE_SIZE - 1;
+            const { data, error } = await window.supabaseClient
+              .from('soal')
+              .select('paket_soal_id')
+              .not('paket_soal_id', 'is', null)
+              .neq('nomor', -999)
+              .neq('nomor', -998)
+              .neq('nomor', -997)
+              .neq('nomor', -996)
+              .neq('nomor', -995)
+              .range(from, to);
+            if (error) throw error;
+            const rows = Array.isArray(data) ? data : [];
+            rows.forEach(r => {
+              if (r && r.paket_soal_id) {
+                const pid = String(r.paket_soal_id);
+                counts.set(pid, (counts.get(pid) || 0) + 1);
+              }
+            });
+            totalFetched += rows.length;
+            if (rows.length < PAGE_SIZE) break;
+            page++;
+          }
+          success = true;
+          if (totalFetched === 0) {
+            const shards = (window.getSupabaseShards && window.getSupabaseShards()) || [];
+            for (let sIdx = 1; sIdx < shards.length; sIdx++) {
+              const c = shards[sIdx] && shards[sIdx].client;
+              if (!c) continue;
+              const { data } = await c
+                .from('soal')
+                .select('paket_soal_id')
+                .not('paket_soal_id', 'is', null)
+                .neq('nomor', -999)
+                .neq('nomor', -998)
+                .neq('nomor', -997)
+                .limit(1000);
+              if (Array.isArray(data) && data.length > 0) {
+                data.forEach(r => {
+                  if (r && r.paket_soal_id) {
+                    const pid = String(r.paket_soal_id);
+                    counts.set(pid, (counts.get(pid) || 0) + 1);
+                  }
+                });
+                break;
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('Gagal hitung soal cepat Supabase publik:', e);
+        }
+      } else if (alreadyHasCounts) {
+        allPaketList.forEach(p => counts.set(String(p.id), Number(p.total_soal) || 0));
+        success = true;
+      }
+
+      if (!success && typeof DB !== 'undefined' && typeof DB.getSoalByPaket === 'function') {
+        const BATCH = 8;
+        for (let i = 0; i < allPaketList.length; i += BATCH) {
+          const slice = allPaketList.slice(i, i + BATCH);
+          const res = await Promise.allSettled(slice.map(pk => DB.getSoalByPaket(pk.id)));
+          res.forEach((r, idx) => {
+            const pid = String(slice[idx].id);
+            counts.set(pid, (r.status === 'fulfilled' && Array.isArray(r.value)) ? r.value.length : 0);
+          });
+        }
+        success = true;
+      }
+
+      if (success) {
+        allPaketList.forEach(p => {
+          p.total_soal = counts.get(String(p.id)) || 0;
+        });
+      }
+    }
+
+    function buildPubPaketOwnerMap() {
+      const map = new Map();
+      (allGuruList || []).forEach(g => {
+        const gName = g.nama_lengkap || g.username || '';
+        if (!gName) return;
+        let pids = [];
+        if (Array.isArray(g.paket_ids)) pids = g.paket_ids;
+        else if (typeof g.paket_ids === 'string' && g.paket_ids.trim()) {
+          try { const p = JSON.parse(g.paket_ids); if (Array.isArray(p)) pids = p; } catch (e) {}
+        }
+        pids.forEach(pid => {
+          if (pid && !map.has(String(pid))) map.set(String(pid), gName);
+        });
+      });
+
+      (allPaketList || []).forEach(pk => {
+        if (!pk || !pk.id) return;
+        const pkIdStr = String(pk.id);
+        if (map.has(pkIdStr)) return;
+        const pClean = getCleanPaketName(pk.nama_paket, pk.kelas, pk.jurusan);
+        const pBase = (pClean.split(' - ')[0] || pk.nama_paket || '').split(' (')[0].trim();
+        const pFam = normalizeMapelFamily(pBase);
+
+        let bestName = '';
+        let bestScore = -1;
+        (allGuruList || []).forEach(g => {
+          const gName = g.nama_lengkap || g.username || '';
+          if (!gName) return;
+          const pList = parsePubGuruPenugasan(g);
+          for (const item of pList) {
+            const itemMapel = String(item.mapel || '').trim();
+            const itemFam = normalizeMapelFamily(itemMapel);
+            const sameM = (pFam && itemFam && pFam === itemFam) ||
+              String(pk.nama_paket || '').toLowerCase().includes(itemMapel.toLowerCase()) ||
+              itemMapel.toLowerCase().includes(pBase.toLowerCase());
+            if (!sameM) continue;
+            if (!hasJurusanOverlap(pk.jurusan, item.jurusan)) continue;
+            const ov = getOverlappingClasses(pk.kelas, item.tingkat);
+            let score = 10;
+            if (ov.length > 0) score += 20;
+            if (String(pk.kelas || '').trim().toUpperCase() === String(item.tingkat || '').trim().toUpperCase()) score += 50;
+            if (score > bestScore) { bestScore = score; bestName = gName; }
+          }
+          if (bestScore < 30 && g.mapel_diampu) {
+            String(g.mapel_diampu).split(/[,;/|]+/).map(s => s.trim()).filter(Boolean).forEach(m => {
+              const mFam = normalizeMapelFamily(m);
+              const sameM = (pFam && mFam && pFam === mFam) ||
+                String(pk.nama_paket || '').toLowerCase().includes(m.toLowerCase()) ||
+                m.toLowerCase().includes(pBase.toLowerCase());
+              if (!sameM) return;
+              if (!hasJurusanOverlap(pk.jurusan, g.jurusan_diampu)) return;
+              const ov = getOverlappingClasses(pk.kelas, g.kelas_diampu);
+              let score = 5 + (ov.length > 0 ? 15 : 0);
+              if (score > bestScore) { bestScore = score; bestName = gName; }
+            });
+          }
+        });
+        if (bestName && bestScore > 0) map.set(pkIdStr, bestName);
+      });
+      return map;
+    }
+
+    function buildPublicKesiapanGuruAnalysis() {
+      const gurus = Array.isArray(allGuruList) ? allGuruList : [];
+      const pakets = Array.isArray(allPaketList) ? allPaketList : [];
+      const paketById = new Map();
+      pakets.forEach(p => { if (p && p.id) paketById.set(String(p.id), p); });
+
+      const assignedPaketIds = new Set();
+      const guruPaketsMap = new Map();
+      gurus.forEach(g => guruPaketsMap.set(String(g.id || g.username), []));
+
+      gurus.forEach(g => {
+        const gKey = String(g.id || g.username);
+        let pids = [];
+        if (Array.isArray(g.paket_ids)) pids = g.paket_ids;
+        else if (typeof g.paket_ids === 'string' && g.paket_ids.trim()) {
+          try { const p = JSON.parse(g.paket_ids); if (Array.isArray(p)) pids = p; } catch (e) {}
+        }
+        pids.forEach(pid => {
+          const pk = paketById.get(String(pid));
+          if (pk && !assignedPaketIds.has(String(pid))) {
+            guruPaketsMap.get(gKey).push(pk);
+            assignedPaketIds.add(String(pid));
+          }
+        });
+      });
+
+      pakets.forEach(pk => {
+        if (!pk || !pk.id) return;
+        const pkIdStr = String(pk.id);
+        if (assignedPaketIds.has(pkIdStr)) return;
+        const pClean = getCleanPaketName(pk.nama_paket, pk.kelas, pk.jurusan);
+        const pBase = (pClean.split(' - ')[0] || pk.nama_paket || '').split(' (')[0].trim();
+        const pFam = normalizeMapelFamily(pBase);
+
+        let bestGuru = null;
+        let bestScore = -1;
+        gurus.forEach(g => {
+          const pList = parsePubGuruPenugasan(g);
+          for (const item of pList) {
+            const itemMapel = String(item.mapel || '').trim();
+            const itemFam = normalizeMapelFamily(itemMapel);
+            const sameM = (pFam && itemFam && pFam === itemFam) ||
+              String(pk.nama_paket || '').toLowerCase().includes(itemMapel.toLowerCase()) ||
+              itemMapel.toLowerCase().includes(pBase.toLowerCase());
+            if (!sameM) continue;
+            if (!hasJurusanOverlap(pk.jurusan, item.jurusan)) continue;
+            const ov = getOverlappingClasses(pk.kelas, item.tingkat);
+            let score = 10 + (ov.length > 0 ? 20 : 0);
+            if (String(pk.kelas || '').trim().toUpperCase() === String(item.tingkat || '').trim().toUpperCase()) score += 50;
+            if (score > bestScore) { bestScore = score; bestGuru = g; }
+          }
+          if (bestScore < 30 && g.mapel_diampu) {
+            String(g.mapel_diampu).split(/[,;/|]+/).map(s => s.trim()).filter(Boolean).forEach(m => {
+              const mFam = normalizeMapelFamily(m);
+              const sameM = (pFam && mFam && pFam === mFam) ||
+                String(pk.nama_paket || '').toLowerCase().includes(m.toLowerCase()) ||
+                m.toLowerCase().includes(pBase.toLowerCase());
+              if (!sameM) return;
+              if (!hasJurusanOverlap(pk.jurusan, g.jurusan_diampu)) return;
+              const ov = getOverlappingClasses(pk.kelas, g.kelas_diampu);
+              let score = 5 + (ov.length > 0 ? 15 : 0);
+              if (score > bestScore) { bestScore = score; bestGuru = g; }
+            });
+          }
+        });
+        if (bestGuru && bestScore > 0) {
+          const gKey = String(bestGuru.id || bestGuru.username);
+          if (guruPaketsMap.has(gKey)) {
+            guruPaketsMap.get(gKey).push(pk);
+            assignedPaketIds.add(pkIdStr);
+          }
+        }
+      });
+
+      const statusOrder = { NO_MAPEL: 1, NO_PAKET: 2, ZERO_SOAL: 3, READY: 4 };
+      const rows = gurus.map(g => {
+        const gKey = String(g.id || g.username);
+        const penugasan = parsePubGuruPenugasan(g);
+        const legacyMapelStr = String(g.mapel_diampu || '').trim();
+        const hasMapel = penugasan.length > 0 || legacyMapelStr.length > 0;
+        const myPakets = guruPaketsMap.get(gKey) || [];
+        const filledPakets = myPakets.filter(p => getPubPaketSoalCount(p) > 0);
+        const emptyPakets = myPakets.filter(p => getPubPaketSoalCount(p) === 0);
+        const totalSoal = myPakets.reduce((acc, p) => acc + getPubPaketSoalCount(p), 0);
+
+        const unmatchedPenugasan = penugasan.filter(item => {
+          const itemFam = normalizeMapelFamily(item.mapel);
+          return !myPakets.some(pk => {
+            const pBase = String(pk.nama_paket || '').split(' - ')[0].split(' (')[0].trim();
+            const pFam = normalizeMapelFamily(pBase);
+            const sameM = (pFam && itemFam && pFam === itemFam) ||
+              String(pk.nama_paket || '').toLowerCase().includes(String(item.mapel || '').toLowerCase());
+            if (!sameM) return false;
+            return getOverlappingClasses(pk.kelas, item.tingkat).length > 0;
+          });
+        });
+
+        let status = 'READY';
+        if (!hasMapel && myPakets.length === 0) status = 'NO_MAPEL';
+        else if (hasMapel && myPakets.length === 0) status = 'NO_PAKET';
+        else if (emptyPakets.length > 0 || unmatchedPenugasan.length > 0) status = 'ZERO_SOAL';
+
+        return {
+          guru: g,
+          id: g.id,
+          nama: g.nama_lengkap || g.username || 'Guru',
+          username: g.username || '',
+          penugasan,
+          legacyMapelStr,
+          hasMapel,
+          pakets: myPakets,
+          filledPakets,
+          emptyPakets,
+          unmatchedPenugasan,
+          totalSoal,
+          status
+        };
+      });
+
+      rows.sort((a, b) => {
+        const oA = statusOrder[a.status] || 9;
+        const oB = statusOrder[b.status] || 9;
+        if (oA !== oB) return oA - oB;
+        return a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' });
+      });
+      return rows;
+    }
+
+    function buildPublicKesiapanRombelsList() {
+      const rombelMap = new Map();
+      const isStandalone = (tok) => {
+        const u = String(tok || '').toUpperCase().trim();
+        if (!u || u === 'SEMUA' || u === 'SEMUA KELAS' || u.startsWith('TINGKAT:')) return true;
+        return ['X', 'XI', 'XII', '10', '11', '12', 'KELAS X', 'KELAS XI', 'KELAS XII', 'KELAS 10', 'KELAS 11', 'KELAS 12'].includes(u);
+      };
+
+      const addRombel = (rawName) => {
+        const clean = String(rawName || '').trim().toUpperCase().replace(/\s+/g, ' ');
+        if (isStandalone(clean)) return;
+        const parts = clean.split(/[\s\-_]+/).filter(Boolean);
+        let tingkat = normalizePubTingkat(parts[0]);
+        let jur = parts.length >= 2 ? parts[1] : '';
+        if (!tingkat && parts[0] === 'KELAS' && parts.length >= 2) {
+          tingkat = normalizePubTingkat(parts[1]);
+          jur = parts.length >= 3 ? parts[2] : '';
+        }
+        if (!tingkat) return;
+        if (!rombelMap.has(clean)) {
+          rombelMap.set(clean, {
+            nama: clean,
+            tingkat,
+            jurusan: jur || '-',
+            jurNorm: normalizeJurAlias(jur || '')
+          });
+        }
+      };
+
+      (allKelasList || []).forEach(k => addRombel(k.nama_kelas || k.nama));
+      (masterCatalog?.kelas || []).forEach(k => addRombel(k));
+      (pesertaCatalog?.kelas || []).forEach(k => addRombel(k));
+
+      if (rombelMap.size === 0) {
+        getAllAvailableKelasNames().forEach(k => addRombel(k));
+      }
+
+      return Array.from(rombelMap.values()).sort((a, b) => a.nama.localeCompare(b.nama, 'id', { numeric: true }));
+    }
+
+    function buildPublicKesiapanKelasAnalysis() {
+      const rombels = buildPublicKesiapanRombelsList();
+      const pakets = Array.isArray(allPaketList) ? allPaketList : [];
+      const gurus = Array.isArray(allGuruList) ? allGuruList : [];
+      const ownerMap = buildPubPaketOwnerMap();
+
+      const grades = ['X', 'XI', 'XII'];
+      const byGrade = {};
+
+      const parsedPakets = pakets.map(pk => {
+        const pClean = getCleanPaketName(pk.nama_paket, pk.kelas, pk.jurusan);
+        const pBase = (pClean.split(' - ')[0] || pk.nama_paket || '').split(' (')[0].trim();
+        const fam = normalizeMapelFamily(pBase);
+        return { pk, pBase, fam, soalCount: getPubPaketSoalCount(pk), ownerName: ownerMap.get(String(pk.id)) || '' };
+      }).filter(x => x.fam);
+
+      const parsedAssignments = [];
+      gurus.forEach(g => {
+        const gName = g.nama_lengkap || g.username || 'Guru';
+        const pList = parsePubGuruPenugasan(g);
+        if (pList.length > 0) {
+          pList.forEach(item => {
+            const fam = normalizeMapelFamily(item.mapel);
+            if (fam) {
+              parsedAssignments.push({ guruId: g.id, guruName: gName, rawMapel: item.mapel, fam, tingkat: item.tingkat || 'SEMUA', jurusan: item.jurusan || 'SEMUA' });
+            }
+          });
+        } else if (g.mapel_diampu) {
+          String(g.mapel_diampu).split(/[,;/|]+/).map(s => s.trim()).filter(Boolean).forEach(m => {
+            const fam = normalizeMapelFamily(m);
+            if (fam) {
+              parsedAssignments.push({ guruId: g.id, guruName: gName, rawMapel: m, fam, tingkat: g.kelas_diampu || 'SEMUA', jurusan: g.jurusan_diampu || 'SEMUA' });
+            }
+          });
+        }
+      });
+
+      grades.forEach(grade => {
+        const gradeRombels = rombels.filter(r => r.tingkat === grade);
+        const customTargets = getPubCustomTargets(grade);
+        const mapelMeta = new Map();
+
+        const touchMapel = (fam, rawName, matchedRombels, isCustom = false) => {
+          if (!fam) return;
+          if (!mapelMeta.has(fam)) {
+            mapelMeta.set(fam, {
+              fam,
+              label: getPubMapelDisplayLabel(fam, rawName),
+              rawSample: rawName,
+              observedJurNorms: new Set(),
+              isCustom: Boolean(isCustom),
+              isVocational: isPubVocationalMapel(rawName, fam),
+              isOptional: PUB_OPTIONAL_RELIGION_FAMS.has(fam) && !isCustom
+            });
+          }
+          const meta = mapelMeta.get(fam);
+          if (isCustom) { meta.isCustom = true; meta.isOptional = false; }
+          matchedRombels.forEach(r => { if (r.jurNorm && r.jurNorm !== 'semua') meta.observedJurNorms.add(r.jurNorm); });
+          extractPubJurHint(rawName).forEach(jh => meta.observedJurNorms.add(jh));
+        };
+
+        customTargets.forEach(rawM => touchMapel(normalizeMapelFamily(rawM), rawM, gradeRombels, true));
+
+        parsedPakets.forEach(pp => {
+          const matched = gradeRombels.filter(r => checkKelasMatchPublic(pp.pk.kelas, r.nama).match && hasJurusanOverlap(pp.pk.jurusan, r.jurusan));
+          if (matched.length > 0) touchMapel(pp.fam, pp.pBase, matched, false);
+        });
+
+        parsedAssignments.forEach(asg => {
+          const matched = gradeRombels.filter(r => checkKelasMatchPublic(asg.tingkat, r.nama).match && hasJurusanOverlap(asg.jurusan, r.jurusan));
+          if (matched.length > 0) touchMapel(asg.fam, asg.rawMapel, matched, false);
+        });
+
+        const mapelColumns = Array.from(mapelMeta.values()).map(meta => {
+          const hintJurs = extractPubJurHint(meta.rawSample);
+          const isCommon = !meta.isVocational && (meta.isCustom || PUB_COMMON_MAPEL_FAMS.has(meta.fam) || meta.observedJurNorms.size >= 2);
+          const applicableJurNorms = hintJurs.size > 0 ? hintJurs : meta.observedJurNorms;
+          return { ...meta, isCommon: isCommon && hintJurs.size === 0, applicableJurNorms };
+        });
+
+        mapelColumns.sort((a, b) => {
+          const rank = (m) => m.isOptional ? 3 : (m.isCommon ? 1 : 2);
+          if (rank(a) !== rank(b)) return rank(a) - rank(b);
+          return a.label.localeCompare(b.label, 'id', { sensitivity: 'base' });
+        });
+
+        let gradeMissingCount = 0;
+        let gradeZeroCount = 0;
+        let gradeConflictCount = 0;
+        let gradeIncompleteRombels = 0;
+
+        const rombelRows = gradeRombels.map(r => {
+          const cells = [];
+          let requiredCount = 0;
+          let readyCount = 0;
+          const missingList = [];
+          const zeroList = [];
+          const noPaketList = [];
+          const conflictList = [];
+
+          mapelColumns.forEach(col => {
+            const applies = col.isCommon || col.isOptional || col.applicableJurNorms.has(r.jurNorm);
+            if (!applies) {
+              cells.push({ col, state: 'NA' });
+              return;
+            }
+
+            const matchedPakets = parsedPakets.filter(pp =>
+              pp.fam === col.fam && checkKelasMatchPublic(pp.pk.kelas, r.nama).match && hasJurusanOverlap(pp.pk.jurusan, r.jurusan)
+            );
+            const matchedAsg = parsedAssignments.filter(asg =>
+              asg.fam === col.fam && checkKelasMatchPublic(asg.tingkat, r.nama).match && hasJurusanOverlap(asg.jurusan, r.jurusan)
+            );
+
+            const uniqueGuruNames = new Set();
+            matchedAsg.forEach(a => uniqueGuruNames.add(a.guruName));
+            matchedPakets.forEach(pp => { if (pp.ownerName) uniqueGuruNames.add(pp.ownerName); });
+
+            const sortedPk = [...matchedPakets].sort((a, b) => b.soalCount - a.soalCount);
+            const bestPk = sortedPk[0] || null;
+            const filledPkCount = sortedPk.filter(x => x.soalCount > 0).length;
+            const isConflict = uniqueGuruNames.size > 1 || (matchedAsg.length > 1 && new Set(matchedAsg.map(a => String(a.guruId))).size > 1) || filledPkCount > 1;
+
+            if (!col.isOptional) requiredCount++;
+
+            let state = 'MISSING';
+            if (isConflict) {
+              state = 'CONFLICT';
+              conflictList.push({ label: col.label, gurus: Array.from(uniqueGuruNames) });
+              gradeConflictCount++;
+            } else if (bestPk && bestPk.soalCount > 0) {
+              state = 'READY';
+              if (!col.isOptional) readyCount++;
+            } else if (bestPk && bestPk.soalCount === 0) {
+              state = 'ZERO_SOAL';
+              if (!col.isOptional) {
+                zeroList.push({ label: col.label, guru: bestPk.ownerName || (matchedAsg[0]?.guruName || '-') });
+                gradeZeroCount++;
+              }
+            } else if (matchedAsg.length > 0) {
+              state = 'NO_PAKET';
+              if (!col.isOptional) {
+                noPaketList.push({ label: col.label, guru: matchedAsg[0].guruName });
+                gradeZeroCount++;
+              }
+            } else if (col.isOptional) {
+              state = 'OPTIONAL';
+            } else {
+              state = 'MISSING';
+              missingList.push(col.label);
+              gradeMissingCount++;
+            }
+
+            cells.push({
+              col,
+              state,
+              soalCount: bestPk ? bestPk.soalCount : 0,
+              paketName: bestPk ? bestPk.pk.nama_paket : '',
+              guruId: matchedAsg[0] ? matchedAsg[0].guruId : null,
+              guruName: Array.from(uniqueGuruNames).join(', ') || '-'
+            });
+          });
+
+          const hasIssues = missingList.length > 0 || zeroList.length > 0 || noPaketList.length > 0 || conflictList.length > 0;
+          if (hasIssues) gradeIncompleteRombels++;
+          return { rombel: r, cells, requiredCount, readyCount, missingList, zeroList, noPaketList, conflictList, hasIssues };
+        });
+
+        byGrade[grade] = {
+          grade,
+          rombels: rombelRows,
+          columns: mapelColumns,
+          missingCount: gradeMissingCount,
+          zeroCount: gradeZeroCount,
+          conflictCount: gradeConflictCount,
+          incompleteRombels: gradeIncompleteRombels
+        };
+      });
+
+      return byGrade;
+    }
+
+    function recomputeAndRenderPublicKesiapan() {
+      const guruRows = buildPublicKesiapanGuruAnalysis();
+      const kelasByGrade = buildPublicKesiapanKelasAnalysis();
+
+      const guruNoMapel = guruRows.filter(r => r.status === 'NO_MAPEL').length;
+      const guruNoSoal = guruRows.filter(r => r.status === 'NO_PAKET' || r.status === 'ZERO_SOAL').length;
+      const guruReady = guruRows.filter(r => r.status === 'READY').length;
+      const guruIssuesTotal = guruNoMapel + guruNoSoal;
+
+      const totalIncompleteRombels = ['X', 'XI', 'XII'].reduce((acc, g) => acc + (kelasByGrade[g]?.incompleteRombels || 0), 0);
+      const totalRombels = ['X', 'XI', 'XII'].reduce((acc, g) => acc + (kelasByGrade[g]?.rombels.length || 0), 0);
+      const totalMissingCells = ['X', 'XI', 'XII'].reduce((acc, g) => acc + (kelasByGrade[g]?.missingCount || 0), 0);
+
+      pubKesiapanSnapshot = { guruRows, kelasByGrade, summary: { guruNoMapel, guruNoSoal, guruReady, guruIssuesTotal, totalIncompleteRombels, totalRombels } };
+
+      if ((kelasByGrade[pubSelectedTingkat]?.rombels.length || 0) === 0) {
+        const firstNonEmpty = ['X', 'XI', 'XII'].find(g => (kelasByGrade[g]?.rombels.length || 0) > 0);
+        if (firstNonEmpty) pubSelectedTingkat = firstNonEmpty;
+      }
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      setTxt('pub-stat-guru-nomapel', guruNoMapel);
+      setTxt('pub-stat-guru-nosoal', guruNoSoal);
+      setTxt('pub-stat-guru-siap', `${guruReady} / ${guruRows.length}`);
+      setTxt('pub-stat-kelas-kurang', `${totalIncompleteRombels} / ${totalRombels}`);
+      setTxt('pub-stat-kelas-kurang-sub', totalMissingCells > 0 ? `${totalMissingCells} slot mapel kelas kosong` : 'Cek kelas 0 soal / tabrakan');
+
+      const bGuru = document.getElementById('pub-badge-tab-guru');
+      if (bGuru) {
+        bGuru.innerText = guruIssuesTotal;
+        bGuru.className = `badge ms-1 rounded-pill ${guruIssuesTotal > 0 ? 'bg-danger' : 'bg-success'}`;
+      }
+      const bKelas = document.getElementById('pub-badge-tab-kelas');
+      if (bKelas) {
+        bKelas.innerText = totalIncompleteRombels;
+        bKelas.className = `badge ms-1 rounded-pill ${totalIncompleteRombels > 0 ? 'bg-danger' : 'bg-success'}`;
+      }
+
+      ['X', 'XI', 'XII'].forEach(g => {
+        const bEl = document.getElementById(`pub-badge-tingkat-${g}`);
+        if (bEl) {
+          const gd = kelasByGrade[g];
+          const inc = gd ? gd.incompleteRombels : 0;
+          const tot = gd ? gd.rombels.length : 0;
+          bEl.innerText = tot === 0 ? '0 kelas' : (inc > 0 ? `${inc} belum lengkap` : `✓ ${tot} siap`);
+          bEl.className = `badge ms-1 ${inc > 0 ? 'bg-danger text-white' : 'bg-success-subtle text-success'}`;
+        }
+      });
+
+      renderPublicKesiapanGuruTable();
+      renderPublicKesiapanKelasMatrix();
+    }
+
+    function switchPublicMainTab(tabName) {
+      pubActiveMainTab = tabName;
+      const panels = {
+        daftar: document.getElementById('pub-panel-daftar'),
+        'mon-guru': document.getElementById('pub-panel-mon-guru'),
+        'mon-kelas': document.getElementById('pub-panel-mon-kelas')
+      };
+      const btns = {
+        daftar: document.getElementById('btn-pub-tab-daftar'),
+        'mon-guru': document.getElementById('btn-pub-tab-mon-guru'),
+        'mon-kelas': document.getElementById('btn-pub-tab-mon-kelas')
+      };
+      Object.keys(panels).forEach(k => {
+        if (panels[k]) panels[k].classList.toggle('d-none', k !== tabName);
+        if (btns[k]) btns[k].classList.toggle('active', k === tabName);
+      });
+    }
+
+    function jumpPublicKesiapan(target, filterVal) {
+      if (target === 'guru') {
+        switchPublicMainTab('mon-guru');
+        const sel = document.getElementById('pub-kesiapan-guru-status');
+        if (sel) sel.value = filterVal;
+        renderPublicKesiapanGuruTable();
+      } else {
+        switchPublicMainTab('mon-kelas');
+        const chk = document.getElementById('pub-kesiapan-kelas-only-issues');
+        if (chk) chk.checked = (filterVal === 'ISSUES');
+        if (pubKesiapanSnapshot) {
+          const targetG = ['X', 'XI', 'XII'].find(g => (pubKesiapanSnapshot.kelasByGrade[g]?.incompleteRombels || 0) > 0);
+          if (targetG) selectPublicKesiapanTingkat(targetG);
+          else renderPublicKesiapanKelasMatrix();
+        }
+      }
+      const tabsEl = document.getElementById('public-main-tabs');
+      if (tabsEl) tabsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function selectPublicKesiapanTingkat(tingkat) {
+      pubSelectedTingkat = tingkat;
+      document.querySelectorAll('#pub-kesiapan-tingkat-pills button[data-tingkat]').forEach(btn => {
+        const isAct = btn.getAttribute('data-tingkat') === tingkat;
+        btn.classList.toggle('btn-primary', isAct);
+        btn.classList.toggle('btn-outline-primary', !isAct);
+      });
+      renderPublicKesiapanKelasMatrix();
+    }
+
+    function renderPublicKesiapanGuruTable() {
+      const tbody = document.getElementById('pub-tbody-kesiapan-guru');
+      if (!tbody || !pubKesiapanSnapshot) return;
+
+      const q = (document.getElementById('pub-kesiapan-guru-search')?.value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('pub-kesiapan-guru-status')?.value || 'ISSUES';
+
+      const filtered = pubKesiapanSnapshot.guruRows.filter(row => {
+        if (statusFilter === 'ISSUES' && row.status === 'READY') return false;
+        if (statusFilter === 'NO_MAPEL' && row.status !== 'NO_MAPEL') return false;
+        if (statusFilter === 'NO_PAKET' && row.status !== 'NO_PAKET') return false;
+        if (statusFilter === 'ZERO_SOAL' && row.status !== 'ZERO_SOAL') return false;
+        if (statusFilter === 'READY' && row.status !== 'READY') return false;
+
+        if (q) {
+          const hay = [
+            row.nama, row.username, row.legacyMapelStr,
+            ...row.penugasan.map(p => `${p.mapel} ${p.tingkat} ${p.jurusan}`),
+            ...row.pakets.map(p => `${p.nama_paket} ${p.kelas} ${p.jurusan}`)
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        const msg = statusFilter === 'ISSUES'
+          ? '🎉 Luar biasa! Seluruh guru sudah mengatur mapel dan mengisi soal pada paket ujiannya.'
+          : 'Tidak ada data guru yang sesuai dengan filter pencarian.';
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">${msg}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((row, idx) => {
+        let statusBadge = '';
+        if (row.status === 'NO_MAPEL') {
+          statusBadge = `<span class="badge bg-danger text-white rounded-pill px-2 py-1"><i class="bi bi-x-circle-fill me-1"></i>Belum Atur Mapel</span>`;
+        } else if (row.status === 'NO_PAKET') {
+          statusBadge = `<span class="badge bg-warning text-dark rounded-pill px-2 py-1"><i class="bi bi-folder-x me-1"></i>Belum Ada Paket</span>`;
+        } else if (row.status === 'ZERO_SOAL') {
+          const subTxt = `${row.filledPakets.length}/${row.pakets.length + row.unmatchedPenugasan.length} Terisi`;
+          statusBadge = `
+            <span class="badge bg-warning-subtle text-dark border border-warning rounded-pill px-2 py-1">
+              <i class="bi bi-hourglass-split text-warning-emphasis me-1"></i>Soal Masih 0 / Kurang
+            </span>
+            <div class="small text-muted mt-1" style="font-size: 0.72rem;">${subTxt}</div>
+          `;
+        } else {
+          statusBadge = `
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1">
+              <i class="bi bi-check-circle-fill me-1"></i>Siap Ujian
+            </span>
+            <div class="small text-success fw-semibold mt-1" style="font-size: 0.72rem;">${row.totalSoal} total soal</div>
+          `;
+        }
+
+        let mapelHtml = '';
+        if (row.penugasan.length > 0) {
+          mapelHtml = row.penugasan.map(p => {
+            const kTxt = (p.tingkat && p.tingkat.toUpperCase() !== 'SEMUA') ? p.tingkat.replace(/TINGKAT:/gi, 'Tingkat ') : 'Semua Kelas';
+            return `<div class="small mb-1"><span class="fw-semibold text-dark">${escapeHtml(p.mapel)}</span> <span class="badge bg-light text-secondary border" style="font-size: 0.68rem;">${escapeHtml(kTxt)}</span></div>`;
+          }).join('');
+        } else if (row.legacyMapelStr) {
+          mapelHtml = `<div class="small text-dark">${escapeHtml(row.legacyMapelStr)}</div>`;
+        } else {
+          mapelHtml = `<span class="text-danger small fst-italic"><i class="bi bi-exclamation-circle me-1"></i>Belum mengatur mapel</span>`;
+        }
+
+        let paketHtml = '';
+        if (row.pakets.length > 0) {
+          paketHtml = row.pakets.map(pk => {
+            const sc = getPubPaketSoalCount(pk);
+            const pName = getCleanPaketName(pk.nama_paket, pk.kelas, pk.jurusan);
+            const bCls = sc > 0 ? 'bg-success-subtle text-success border-success-subtle' : 'bg-danger-subtle text-danger border-danger-subtle';
+            return `<span class="badge border ${bCls} me-1 mb-1 d-inline-flex align-items-center gap-1" style="font-size: 0.7rem;"><span>${escapeHtml(pName)}</span><strong class="ms-1">(${sc} soal)</strong></span>`;
+          }).join('');
+        }
+        if (row.unmatchedPenugasan.length > 0) {
+          paketHtml += row.unmatchedPenugasan.map(u => `
+            <span class="badge bg-warning-subtle text-dark border border-warning me-1 mb-1" style="font-size: 0.7rem;">
+              <i class="bi bi-exclamation-triangle me-1"></i>${escapeHtml(u.mapel)} (Belum ada paket)
+            </span>
+          `).join('');
+        }
+        if (!paketHtml) paketHtml = `<span class="text-muted small fst-italic">Belum ada paket soal</span>`;
+
+        const loginUrl = `login-admin.html?v=93&role=guru&username=${encodeURIComponent(row.username || '')}`;
+
+        return `
+          <tr>
+            <td class="text-center text-muted fw-semibold">${idx + 1}</td>
+            <td>
+              <div class="fw-bold text-dark">${escapeHtml(row.nama)}</div>
+              <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.7rem;">${escapeHtml(row.username || '-')}</span>
+            </td>
+            <td>${statusBadge}</td>
+            <td>${mapelHtml}</td>
+            <td>${paketHtml}</td>
+            <td class="text-center">
+              <div class="d-flex justify-content-center gap-1 flex-wrap">
+                <button type="button" class="btn btn-sm btn-success rounded-pill px-2 py-0 fw-semibold" style="font-size: 0.74rem;"
+                  onclick="openPenugasanGuruModal('${escapeAttr(row.id)}')" title="Atur / Tambah Mata Pelajaran Guru">
+                  <i class="bi bi-plus-circle me-1"></i>Atur Mapel
+                </button>
+                <a href="${loginUrl}" class="btn btn-sm btn-outline-primary rounded-pill px-2 py-0 fw-semibold" style="font-size: 0.74rem;" title="Login Guru untuk Input Soal">
+                  <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                </a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderPublicCustomTargetsList() {
+      const lbl = document.getElementById('pub-target-tingkat-label');
+      if (lbl) lbl.innerText = `Tingkat ${pubSelectedTingkat}`;
+      const container = document.getElementById('pub-list-custom-target-mapel');
+      if (!container) return;
+
+      const list = getPubCustomTargets(pubSelectedTingkat);
+      if (list.length === 0) {
+        container.innerHTML = `<span class="small text-muted fst-italic">Belum ada target mapel wajib tambahan untuk Tingkat ${pubSelectedTingkat}.</span>`;
+        return;
+      }
+      container.innerHTML = list.map((m, idx) => `
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle d-inline-flex align-items-center gap-1 px-2 py-1">
+          <span>${escapeHtml(m)}</span>
+          <button type="button" class="btn-close" style="font-size: 0.5rem;" onclick="removePublicCustomTargetMapel('${escapeAttr(pubSelectedTingkat)}', ${idx})" title="Hapus target mapel"></button>
+        </span>
+      `).join('');
+    }
+
+    function renderPublicKesiapanKelasMatrix() {
+      renderPublicCustomTargetsList();
+
+      const thead = document.getElementById('pub-thead-kesiapan-kelas');
+      const tbody = document.getElementById('pub-tbody-kesiapan-kelas');
+      const summaryBox = document.getElementById('pub-kesiapan-kelas-summary-box');
+      if (!thead || !tbody || !pubKesiapanSnapshot) return;
+
+      const gradeData = pubKesiapanSnapshot.kelasByGrade[pubSelectedTingkat];
+      const selJur = (document.getElementById('pub-kesiapan-kelas-jurusan')?.value || '').toUpperCase().trim();
+      const selJurNorm = selJur ? normalizeJurAlias(selJur) : '';
+      const onlyIssues = Boolean(document.getElementById('pub-kesiapan-kelas-only-issues')?.checked);
+
+      if (!gradeData || gradeData.rombels.length === 0) {
+        thead.innerHTML = `<tr><th class="sticky-col px-3 py-2">Kelas / Rombel</th></tr>`;
+        tbody.innerHTML = `<tr><td class="text-center py-4 text-muted">Belum ada data rombel kelas untuk <strong>Tingkat ${pubSelectedTingkat}</strong>.</td></tr>`;
+        if (summaryBox) summaryBox.innerHTML = '';
+        return;
+      }
+
+      const visibleRombels = gradeData.rombels.filter(rr => {
+        if (selJurNorm && rr.rombel.jurNorm !== selJurNorm) return false;
+        if (onlyIssues && !rr.hasIssues) return false;
+        return true;
+      });
+
+      const visibleCols = gradeData.columns.filter(col => {
+        if (!selJurNorm) return true;
+        return col.isCommon || col.isOptional || col.applicableJurNorms.has(selJurNorm);
+      });
+
+      if (summaryBox) {
+        const problemRombels = gradeData.rombels.filter(rr => {
+          if (selJurNorm && rr.rombel.jurNorm !== selJurNorm) return false;
+          return rr.hasIssues;
+        });
+
+        if (problemRombels.length === 0) {
+          summaryBox.innerHTML = `
+            <div class="alert alert-success border-success-subtle py-2 px-3 small mb-0 d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+              <div><strong>Lengkap &amp; Siap!</strong> Semua rombel di <strong>Tingkat ${pubSelectedTingkat}</strong>${selJur ? ` (${escapeHtml(selJur)})` : ''} sudah mendapatkan seluruh mapel dan paket soalnya sudah terisi.</div>
+            </div>
+          `;
+        } else {
+          const itemsHtml = problemRombels.map(rr => {
+            const parts = [];
+            if (rr.missingList.length > 0) parts.push(`<span class="text-danger fw-semibold">❌ Belum dapat: ${escapeHtml(rr.missingList.join(', '))}</span>`);
+            if (rr.noPaketList.length > 0) parts.push(`<span class="text-warning-emphasis fw-semibold">🟠 Belum ada paket: ${escapeHtml(rr.noPaketList.map(x => x.label).join(', '))}</span>`);
+            if (rr.zeroList.length > 0) parts.push(`<span class="text-warning-emphasis">⚠️ 0 soal: ${escapeHtml(rr.zeroList.map(x => `${x.label} (${x.guru})`).join(', '))}</span>`);
+            if (rr.conflictList.length > 0) parts.push(`<span class="text-danger fw-bold">🔥 Ganda: ${escapeHtml(rr.conflictList.map(x => x.label).join(', '))}</span>`);
+            return `<li class="mb-1"><strong>${escapeHtml(rr.rombel.nama)}</strong>: ${parts.join(' &bull; ')}</li>`;
+          }).join('');
+
+          summaryBox.innerHTML = `
+            <div class="alert alert-danger border-danger-subtle bg-danger-subtle text-dark py-2 px-3 small mb-0">
+              <div class="fw-bold text-danger mb-1">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                Ditemukan ${problemRombels.length} Rombel Belum Lengkap di Tingkat ${pubSelectedTingkat}${selJur ? ` (${escapeHtml(selJur)})` : ''}:
+              </div>
+              <ul class="mb-0 ps-3" style="max-height: 150px; overflow-y: auto;">${itemsHtml}</ul>
+            </div>
+          `;
+        }
+      }
+
+      thead.innerHTML = `
+        <tr>
+          <th class="sticky-col px-3 py-2" style="min-width: 140px;">Kelas / Rombel</th>
+          <th class="text-center px-2 py-2" style="min-width: 80px;">Siap</th>
+          ${visibleCols.map(col => {
+            const typeBadge = col.isOptional
+              ? `<span class="badge bg-light text-muted border d-block mt-1" style="font-size: 0.6rem;">Agama Opsional</span>`
+              : (col.isCommon
+                ? `<span class="badge bg-primary-subtle text-primary d-block mt-1" style="font-size: 0.6rem;">Umum${col.isCustom ? ' • Wajib' : ''}</span>`
+                : `<span class="badge bg-info-subtle text-dark d-block mt-1" style="font-size: 0.6rem;">Kejuruan (${escapeHtml(Array.from(col.applicableJurNorms).join(', ').toUpperCase())})</span>`);
+            return `<th class="text-center px-2 py-2" style="min-width: 118px; font-size: 0.76rem; line-height: 1.25;">${escapeHtml(col.label)}${typeBadge}</th>`;
+          }).join('')}
+        </tr>
+      `;
+
+      if (visibleRombels.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${visibleCols.length + 2}" class="text-center py-4 text-muted">Tidak ada rombel yang cocok dengan filter saat ini.</td></tr>`;
+        return;
+      }
+
+      const visibleColFams = new Set(visibleCols.map(c => c.fam));
+
+      tbody.innerHTML = visibleRombels.map(rr => {
+        const pct = rr.requiredCount > 0 ? Math.round((rr.readyCount / rr.requiredCount) * 100) : 100;
+        const progressCls = rr.missingList.length > 0 || rr.conflictList.length > 0
+          ? 'bg-danger'
+          : (rr.zeroList.length > 0 || rr.noPaketList.length > 0 ? 'bg-warning text-dark' : 'bg-success');
+
+        const cellsHtml = rr.cells.filter(c => visibleColFams.has(c.col.fam)).map(cell => {
+          if (cell.state === 'NA' || cell.state === 'OPTIONAL') {
+            return `<td class="text-center text-muted bg-light-subtle" style="font-size: 0.72rem;" title="${cell.state === 'OPTIONAL' ? 'Mapel agama minoritas (opsional)' : 'Bukan mapel jurusan kelas ini'}">—</td>`;
+          }
+          if (cell.state === 'READY') {
+            return `
+              <td class="text-center p-1 bg-success-subtle" title="Siap: ${escapeAttr(cell.paketName)} • Guru: ${escapeAttr(cell.guruName)} (${cell.soalCount} soal)">
+                <div class="fw-bold text-success" style="font-size: 0.74rem;">✅ ${cell.soalCount} soal</div>
+                <div class="text-truncate text-muted mx-auto" style="max-width: 110px; font-size: 0.65rem;">${escapeHtml(cell.guruName)}</div>
+              </td>
+            `;
+          }
+          if (cell.state === 'ZERO_SOAL') {
+            return `
+              <td class="text-center p-1 bg-warning-subtle" title="Paket ada tapi masih 0 soal • Guru: ${escapeAttr(cell.guruName)}">
+                <div class="fw-bold text-warning-emphasis" style="font-size: 0.74rem;">⚠️ 0 soal</div>
+                <div class="text-truncate text-dark mx-auto" style="max-width: 110px; font-size: 0.65rem;">${escapeHtml(cell.guruName)}</div>
+              </td>
+            `;
+          }
+          if (cell.state === 'NO_PAKET') {
+            return `
+              <td class="text-center p-1 bg-warning-subtle kesiapan-cell-btn"
+                onclick="${cell.guruId ? `openPenugasanGuruModal('${escapeAttr(cell.guruId)}')` : ''}"
+                title="Guru sudah ditugaskan (${escapeAttr(cell.guruName)}), tapi paket soalnya belum terbentuk.">
+                <div class="fw-bold text-warning-emphasis" style="font-size: 0.72rem;">🟠 0 paket</div>
+                <div class="text-truncate text-dark mx-auto" style="max-width: 110px; font-size: 0.65rem;">${escapeHtml(cell.guruName)}</div>
+              </td>
+            `;
+          }
+          if (cell.state === 'CONFLICT') {
+            return `
+              <td class="text-center p-1 bg-danger text-white" title="TABRAKAN: Lebih dari 1 guru/paket aktif (${escapeAttr(cell.guruName)})">
+                <div class="fw-bold" style="font-size: 0.74rem;">🔥 Ganda</div>
+                <div class="text-truncate mx-auto" style="max-width: 110px; font-size: 0.64rem;">${escapeHtml(cell.guruName)}</div>
+              </td>
+            `;
+          }
+          return `
+            <td class="text-center p-1 bg-danger-subtle" title="BELUM DAPAT MAPEL: Belum ada guru maupun paket ${escapeAttr(cell.col.label)} untuk kelas ${escapeAttr(rr.rombel.nama)}">
+              <div class="fw-bold text-danger" style="font-size: 0.74rem;">❌ Kosong</div>
+              <div class="text-danger-emphasis" style="font-size: 0.63rem;">Belum ada guru</div>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="sticky-col px-3 py-2">
+              <div class="fw-bold text-dark">${escapeHtml(rr.rombel.nama)}</div>
+              <div class="small text-muted" style="font-size: 0.7rem;">${escapeHtml(rr.rombel.jurusan)}</div>
+            </td>
+            <td class="text-center px-2">
+              <span class="badge ${progressCls} rounded-pill" style="font-size: 0.72rem;">${rr.readyCount}/${rr.requiredCount}</span>
+              <div class="text-muted" style="font-size: 0.65rem;">${pct}%</div>
+            </td>
+            ${cellsHtml}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function copyPublicKesiapanWaRecap(mode = 'auto') {
+      if (!pubKesiapanSnapshot) recomputeAndRenderPublicKesiapan();
+      if (!pubKesiapanSnapshot) return;
+
+      const targetMode = mode === 'auto' ? (pubActiveMainTab === 'mon-kelas' ? 'kelas' : 'guru') : mode;
+      const tgl = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+      let text = '';
+
+      if (targetMode === 'guru') {
+        const rows = pubKesiapanSnapshot.guruRows;
+        const noMapel = rows.filter(r => r.status === 'NO_MAPEL');
+        const noPaket = rows.filter(r => r.status === 'NO_PAKET');
+        const zeroSoal = rows.filter(r => r.status === 'ZERO_SOAL');
+        const ready = rows.filter(r => r.status === 'READY');
+
+        text += `📋 *REKAP KESIAPAN GURU CBT SMKN 1 LEMPUING*\n`;
+        text += `📅 Tanggal: ${tgl}\n`;
+        text += `✅ Siap Ujian: *${ready.length} / ${rows.length} Guru*\n\n`;
+
+        if (noMapel.length > 0) {
+          text += `🔴 *BELUM MENGATUR MAPEL (${noMapel.length} Guru):*\n`;
+          noMapel.forEach((r, i) => { text += `${i + 1}. ${r.nama} (user: ${r.username})\n`; });
+          text += `\n`;
+        }
+        if (noPaket.length > 0) {
+          text += `🟠 *MAPEL ADA, BELUM ADA PAKET SOAL (${noPaket.length} Guru):*\n`;
+          noPaket.forEach((r, i) => {
+            const mNames = r.penugasan.map(p => p.mapel).join(', ') || r.legacyMapelStr;
+            text += `${i + 1}. ${r.nama} — ${mNames}\n`;
+          });
+          text += `\n`;
+        }
+        if (zeroSoal.length > 0) {
+          text += `🟡 *PAKET SOAL MASIH 0 SOAL / BELUM LENGKAP (${zeroSoal.length} Guru):*\n`;
+          zeroSoal.forEach((r, i) => {
+            const kosongNames = r.emptyPakets.map(p => getCleanPaketName(p.nama_paket, p.kelas, p.jurusan));
+            r.unmatchedPenugasan.forEach(u => kosongNames.push(`${u.mapel} (belum ada paket)`));
+            text += `${i + 1}. ${r.nama} — [${r.filledPakets.length}/${r.pakets.length + r.unmatchedPenugasan.length} terisi] Belum diisi: ${kosongNames.join('; ')}\n`;
+          });
+          text += `\n`;
+        }
+        if (noMapel.length === 0 && noPaket.length === 0 && zeroSoal.length === 0) {
+          text += `🎉 *Seluruh guru sudah lengkap mengatur mapel dan mengisi soal ujian!*\n`;
+        } else {
+          text += `Mohon Bapak/Ibu Guru yang tercantum di atas segera melengkapi penugasan mapel / input butir soal di portal CBT. Terima kasih 🙏`;
+        }
+      } else {
+        text += `📋 *REKAP KESIAPAN MAPEL PER KELAS CBT SMKN 1 LEMPUING*\n`;
+        text += `📅 Tanggal: ${tgl}\n\n`;
+        let anyProblem = false;
+
+        ['X', 'XI', 'XII'].forEach(g => {
+          const gd = pubKesiapanSnapshot.kelasByGrade[g];
+          if (!gd || gd.rombels.length === 0) return;
+          const probs = gd.rombels.filter(rr => rr.hasIssues);
+          if (probs.length === 0) {
+            text += `✅ *Tingkat ${g}*: Semua ${gd.rombels.length} kelas sudah lengkap!\n`;
+            return;
+          }
+          anyProblem = true;
+          text += `⚠️ *Tingkat ${g} (${probs.length}/${gd.rombels.length} kelas belum lengkap):*\n`;
+          probs.forEach(rr => {
+            const det = [];
+            if (rr.missingList.length > 0) det.push(`❌ Belum ada mapel: ${rr.missingList.join(', ')}`);
+            if (rr.noPaketList.length > 0) det.push(`🟠 Belum ada paket: ${rr.noPaketList.map(x => x.label).join(', ')}`);
+            if (rr.zeroList.length > 0) det.push(`⚠️ 0 soal: ${rr.zeroList.map(x => `${x.label} (${x.guru})`).join(', ')}`);
+            if (rr.conflictList.length > 0) det.push(`🔥 Ganda: ${rr.conflictList.map(x => x.label).join(', ')}`);
+            text += `• *${rr.rombel.nama}*: ${det.join(' | ')}\n`;
+          });
+          text += `\n`;
+        });
+
+        if (!anyProblem) {
+          text += `\n🎉 *Semua kelas X, XI, dan XII sudah mendapatkan seluruh paket ujian dan soal siap!*`;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      Swal.fire({
+        icon: 'success',
+        title: 'Rekap WA Berhasil Disalin!',
+        text: 'Silakan langsung Paste (Ctrl+V) di Grup WhatsApp Guru / Panitia.',
+        timer: 2200,
+        showConfirmButton: false
+      });
+    }
+
+    function exportPublicKesiapanExcel() {
+      if (!pubKesiapanSnapshot) recomputeAndRenderPublicKesiapan();
+      if (!pubKesiapanSnapshot || typeof XLSX === 'undefined') {
+        Swal.fire('Belum Siap', 'Data atau library Excel belum termuat.', 'info');
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+      const statusLabelMap = {
+        NO_MAPEL: 'Belum Atur Mapel',
+        NO_PAKET: 'Belum Ada Paket Soal',
+        ZERO_SOAL: 'Soal Masih 0 / Belum Lengkap',
+        READY: 'Siap Ujian'
+      };
+
+      const guruSheetData = [
+        ['No', 'Nama Lengkap Guru', 'Username', 'Status Kesiapan', 'Penugasan Mapel', 'Jumlah Paket', 'Paket Terisi Soal', 'Paket Masih 0 Soal', 'Total Butir Soal', 'Rincian Paket']
+      ];
+      pubKesiapanSnapshot.guruRows.forEach((r, idx) => {
+        const mapelTxt = r.penugasan.length > 0
+          ? r.penugasan.map(p => `${p.mapel} (${p.tingkat || 'Semua'})`).join('; ')
+          : (r.legacyMapelStr || '-');
+        const paketTxt = r.pakets.map(p => `${getCleanPaketName(p.nama_paket, p.kelas, p.jurusan)} [${getPubPaketSoalCount(p)} soal]`).join('; ') || '-';
+        guruSheetData.push([idx + 1, r.nama, r.username, statusLabelMap[r.status] || r.status, mapelTxt, r.pakets.length, r.filledPakets.length, r.emptyPakets.length, r.totalSoal, paketTxt]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(guruSheetData), 'Kesiapan Guru');
+
+      ['X', 'XI', 'XII'].forEach(g => {
+        const gd = pubKesiapanSnapshot.kelasByGrade[g];
+        if (!gd || gd.rombels.length === 0) return;
+        const aoa = [['Kelas / Rombel', 'Jurusan', 'Siap/Target', ...gd.columns.map(c => c.label)]];
+        gd.rombels.forEach(rr => {
+          const row = [rr.rombel.nama, rr.rombel.jurusan, `${rr.readyCount}/${rr.requiredCount}`];
+          rr.cells.forEach(cell => {
+            if (cell.state === 'NA' || cell.state === 'OPTIONAL') row.push('-');
+            else if (cell.state === 'READY') row.push(`SIAP (${cell.soalCount} soal - ${cell.guruName})`);
+            else if (cell.state === 'ZERO_SOAL') row.push(`0 SOAL (${cell.guruName})`);
+            else if (cell.state === 'NO_PAKET') row.push(`BELUM ADA PAKET (${cell.guruName})`);
+            else if (cell.state === 'CONFLICT') row.push(`GANDA (${cell.guruName})`);
+            else row.push('BELUM DAPAT MAPEL');
+          });
+          aoa.push(row);
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), `Kelas Tingkat ${g}`);
+      });
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      XLSX.writeFile(wb, `Monitoring_Kesiapan_CBT_${todayStr}.xlsx`);
+    }
+  </script>
+</body>
+</html>
