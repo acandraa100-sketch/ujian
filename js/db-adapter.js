@@ -2956,13 +2956,22 @@ const DB = {
             `;
         const results = await Promise.allSettled(shards.map(async (shard) => {
           if (!shard.client) return [];
-          const { data, error } = await this._fetchAllSupabasePages(() =>
+          const fetchHasilFromClient = () => this._fetchAllSupabasePages(() =>
             shard.client
               .from('hasil_ujian')
               .select(hasilCols)
               .order('nilai', { ascending: false })
               .order('id', { ascending: true })
           );
+          let { data, error } = await fetchHasilFromClient();
+          if (error) {
+            await this.ensureAdminAuth(shard.client);
+            const retry = await fetchHasilFromClient();
+            if (!retry.error) {
+              data = retry.data;
+              error = null;
+            }
+          }
           if (error) {
             console.warn(`Gagal mengambil hasil ujian dari ${shard.name}:`, error);
             return [];
@@ -3080,10 +3089,18 @@ const DB = {
         waktu_mulai: start,
         waktu_selesai: end
       };
+      // Cegah duplikat hasil jika siswa klik ganda atau jaringan sempat retry
+      try {
+        const existing = await this.checkExistingHasil(pesertaId, paketSoalId || null);
+        if (existing) return existing;
+      } catch (e) {}
+
       const { data, error } = await window.supabaseClient
         .from('hasil_ujian')
         .insert(insertPayload);
       if (error) {
+        // Jika sesi JWT siswa habis saat ujian panjang atau pakai Fallback Session, pulihkan otorisasi sebelum retry
+        await this.ensureAdminAuth(window.supabaseClient);
         return await this.executeWithAdminAuth(window.supabaseClient, async (c) => {
           const { data: retryData, error: retryErr } = await c.from('hasil_ujian').insert(insertPayload);
           if (retryErr) throw retryErr;

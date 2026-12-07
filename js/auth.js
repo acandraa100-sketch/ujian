@@ -933,11 +933,18 @@ const Auth = {
     window.addEventListener('keypress', resetTimer);
     window.addEventListener('click', resetTimer);
     window.addEventListener('scroll', resetTimer);
+    window.addEventListener('touchstart', resetTimer, { passive: true });
+    window.addEventListener('pointerdown', resetTimer, { passive: true });
 
     // Interval checker
     if (window.authInterval) clearInterval(window.authInterval);
     
     window.authInterval = setInterval(() => {
+      // Jangan pernah mengeluarkan siswa secara paksa saat sedang mengerjakan soal ujian
+      if (typeof isExamActive !== 'undefined' && isExamActive) {
+        resetTimer();
+        return;
+      }
       const expire = localStorage.getItem('CBT_SESSION_EXPIRE');
       if (expire && Date.now() > parseInt(expire)) {
         clearInterval(window.authInterval);

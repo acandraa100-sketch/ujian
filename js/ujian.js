@@ -46,6 +46,7 @@ function clearStudentExamLocalCache(pesertaId) {
     localStorage.removeItem(`CBT_IN_PROGRESS_PAKET_${pid}`);
     localStorage.removeItem(`CBT_SELECTED_PAKET_${pid}`);
     localStorage.removeItem(`CBT_STUDENT_AGAMA_${pid}`);
+    localStorage.removeItem(`CBT_PENDING_HASIL_${pid}`);
     const ansPrefix = `CBT_LOCAL_ANS_${pid}_`;
     const keysToRemove = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -176,6 +177,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (studentProfile.status_ujian === 'Belum Ujian') statusBadge.classList.add('bg-secondary');
   if (studentProfile.status_ujian === 'Sedang Ujian') statusBadge.classList.add('bg-warning', 'text-dark');
   if (studentProfile.status_ujian === 'Sudah Ujian') statusBadge.classList.add('bg-success');
+
+  // Pulihkan & kirim otomatis hasil ujian yang tertunda (misal sempat putus koneksi saat submit sebelumnya)
+  await flushPendingHasilIfAny();
 
   // Load Exam stats and existing results
   await loadExamSetupAndVerify();
@@ -1283,11 +1287,14 @@ function runTimer() {
       updateSubmitButtonLockState();
       Swal.fire({
         title: 'Waktu Ujian Habis!',
-        text: 'Waktu pengerjaan Anda telah selesai. Jawaban Anda akan dikirimkan otomatis oleh sistem.',
+        text: 'Waktu pengerjaan Anda telah selesai. Jawaban Anda dikirim otomatis oleh sistem...',
         icon: 'warning',
+        timer: 2000,
+        timerProgressBar: true,
         allowOutsideClick: false,
+        allowEscapeKey: false,
         showConfirmButton: true,
-        confirmButtonText: 'Kirim Jawaban'
+        confirmButtonText: 'Kirim Jawaban Sekarang'
       }).then(() => {
         submitUjianFinal();
       });
@@ -1833,7 +1840,48 @@ function confirmSelesaiUjian() {
   });
 }
 
+let isSubmittingFinal = false;
+
+async function flushPendingHasilIfAny() {
+  if (!studentProfile || !studentProfile.id || typeof DB === 'undefined') return;
+  const pendingKey = `CBT_PENDING_HASIL_${studentProfile.id}`;
+  let pending = null;
+  try {
+    const raw = localStorage.getItem(pendingKey);
+    if (raw) pending = JSON.parse(raw);
+  } catch (e) {}
+  if (!pending || !pending.pesertaId) return;
+
+  try {
+    const existing = await DB.checkExistingHasil(pending.pesertaId, pending.paketId || null).catch(() => null);
+    if (!existing) {
+      await DB.insertHasil(
+        pending.pesertaId,
+        pending.correctCount,
+        pending.wrongCount,
+        pending.finalScore,
+        pending.passStatus || 'Selesai',
+        pending.startStr,
+        pending.endStr,
+        pending.paketId || null
+      );
+    }
+    if (studentProfile.status_ujian !== 'Sudah Ujian') {
+      await DB.updateStatusUjian(pending.pesertaId, 'Sudah Ujian').catch(() => {});
+      studentProfile.status_ujian = 'Sudah Ujian';
+    }
+    localStorage.removeItem(pendingKey);
+    localStorage.removeItem(`CBT_TIMER_END_${studentProfile.id}`);
+    localStorage.removeItem(`CBT_IN_PROGRESS_PAKET_${studentProfile.id}`);
+  } catch (e) {
+    console.warn('Gagal mengirim ulang hasil tertunda:', e);
+  }
+}
+
 async function submitUjianFinal() {
+  if (isSubmittingFinal) return;
+  isSubmittingFinal = true;
+
   if (timerInterval) clearInterval(timerInterval);
   if (batchSyncInterval) clearInterval(batchSyncInterval);
   if (debouncedSyncTimer) clearTimeout(debouncedSyncTimer);
@@ -1860,6 +1908,7 @@ async function submitUjianFinal() {
       const live = await DB.getPesertaLiveState(studentProfile.id);
       if (live && live.status_ujian === 'Belum Ujian') {
         document.getElementById('loading-overlay').classList.add('d-none');
+        isSubmittingFinal = false;
         await handleRemoteExamResetByAdmin();
         return;
       }
@@ -1880,17 +1929,53 @@ async function submitUjianFinal() {
       }
     });
 
-    const finalScore = parseFloat(((correctCount / totalSoalCount) * 100).toFixed(2));
+    const divisor = allQuestions.length || totalSoalCount || 1;
+    const finalScore = parseFloat(((correctCount / divisor) * 100).toFixed(2));
     const passStatus = 'Selesai';
 
-    const duration = parseInt(document.getElementById('dash-duration').innerText);
-    const startStr = new Date(examTimerEndTimestamp - (duration * 60 * 1000)).toISOString();
-    const endStr = new Date().toISOString();
+    const duration = parseInt(document.getElementById('dash-duration')?.innerText, 10) || 60;
+    const endMs = Date.now();
+    const startMs = examTimerEndTimestamp ? (examTimerEndTimestamp - (duration * 60 * 1000)) : (endMs - (duration * 60 * 1000));
+    const startStr = new Date(startMs).toISOString();
+    const endStr = new Date(endMs).toISOString();
 
     const currentPaketId = currentActivePaket ? currentActivePaket.id : null;
-    await DB.insertHasil(studentProfile.id, correctCount, wrongCount, finalScore, passStatus, startStr, endStr, currentPaketId);
+    const pendingKey = `CBT_PENDING_HASIL_${studentProfile.id}`;
+    try {
+      localStorage.setItem(pendingKey, JSON.stringify({
+        pesertaId: studentProfile.id,
+        correctCount,
+        wrongCount,
+        finalScore,
+        passStatus,
+        startStr,
+        endStr,
+        paketId: currentPaketId
+      }));
+    } catch (e) {}
+
+    // Coba kirim hasil hingga 3 kali jika jaringan sempat goyang atau kena rate-limit sesaat
+    let lastInsertErr = null;
+    let inserted = false;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await DB.insertHasil(studentProfile.id, correctCount, wrongCount, finalScore, passStatus, startStr, endStr, currentPaketId);
+        inserted = true;
+        break;
+      } catch (insErr) {
+        lastInsertErr = insErr;
+        if (attempt < 2) {
+          await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+        }
+      }
+    }
+    if (!inserted && lastInsertErr) {
+      throw lastInsertErr;
+    }
+
     await DB.updateStatusUjian(studentProfile.id, 'Sudah Ujian');
 
+    localStorage.removeItem(pendingKey);
     localStorage.removeItem(`CBT_TIMER_END_${studentProfile.id}`);
     localStorage.removeItem(`CBT_IN_PROGRESS_PAKET_${studentProfile.id}`);
     const localKey = getLocalAnswerStorageKey();
@@ -1919,7 +2004,19 @@ async function submitUjianFinal() {
 
   } catch (err) {
     document.getElementById('loading-overlay').classList.add('d-none');
-    Swal.fire('Koreksi Gagal', err.message || 'Terjadi kesalahan sistem saat mengirim jawaban.', 'error');
+    isSubmittingFinal = false;
+    Swal.fire({
+      icon: 'error',
+      title: 'Pengiriman Nilai Tertunda',
+      html: `${escapeHtml(err.message || 'Koneksi terputus saat mengirim nilai.')}<br><small class="text-muted">Jawaban Anda tetap tersimpan aman di perangkat. Pastikan internet aktif lalu tekan tombol di bawah.</small>`,
+      confirmButtonText: '<i class="bi bi-arrow-repeat me-1"></i> Coba Kirim Ulang',
+      confirmButtonColor: '#0d6efd',
+      allowOutsideClick: false
+    }).then((r) => {
+      if (r.isConfirmed) {
+        submitUjianFinal();
+      }
+    });
   }
 }
 
