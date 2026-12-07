@@ -221,7 +221,7 @@
       const method = String((init && init.method) || (input && typeof input === 'object' && input.method) || 'GET').toUpperCase();
       const isAuthReq = reqUrl.includes('/auth/v1/');
       const isReadOrAuth = isAuthReq || method === 'GET' || method === 'HEAD';
-      const timeoutMs = enableCooldown ? (isReadOrAuth ? 6000 : 12000) : (isReadOrAuth ? 10000 : 15000);
+      const timeoutMs = enableCooldown ? (isReadOrAuth ? 7000 : 20000) : (isReadOrAuth ? 10000 : 20000);
 
       const controller = new AbortController();
       const upstreamSignal = (init && init.signal) || (input && typeof input === 'object' && input.signal) || null;
